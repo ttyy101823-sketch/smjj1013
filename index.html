@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMJJ 1013 Procurement &amp; Expense Tracker</title>
+  <style>
+    /* ==================== DESIGN TOKENS ==================== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+      --teal-soft: #f0fdfa;
+      --teal-text: #0f766e;
+      --teal-border: #99f6e4;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ==================== HEADER ==================== */
+    .app-header {
+      background: #0f172a;
+      color: #ffffff;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header-title-group {
+      min-width: 260px;
+      flex: 1;
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .badge-project {
+      background: rgba(99, 102, 241, 0.25);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .header-subtitle {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Segmented Language Toggle */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .lang-btn:hover {
+      color: #ffffff;
+    }
+
+    .lang-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { background: var(--emerald-hover); }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .btn-indigo:hover { background: var(--indigo-hover); }
+
+    .btn-dark-outline {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .btn-dark-outline:hover { background: #334155; }
+
+    .btn-white {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    .btn-white:hover { background: #f1f5f9; }
+
+    .btn-rose-soft {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+    .btn-rose-soft:hover { background: #fee2e2; }
+
+    /* ==================== MAIN CONTAINER ==================== */
+    .container {
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==================== 4 KPI CARDS ==================== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-card.highlight-spend {
+      border-color: var(--emerald-border);
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .stat-pill.emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .stat-pill.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .stat-value {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+      color: var(--text-primary);
+    }
+
+    .stat-value.emerald {
+      color: var(--emerald);
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--indigo);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* ==================== FILTER & SEARCH TOOLBAR ==================== */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--surface);
+      color: var(--indigo);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 220px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 280px;
+      min-width: 170px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px 8px 32px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* ==================== BOM TABLE ==================== */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.bom-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .bom-table thead th {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 13px 14px;
+      white-space: nowrap;
+    }
+
+    .bom-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s ease;
+    }
+
+    .bom-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .bom-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .bom-table tbody tr.is-purchased {
+      background-color: #f0fdf4;
+    }
+
+    .bom-table tbody tr.is-purchased:hover {
+      background-color: #ecfdf5;
+    }
+
+    .bom-table td {
+      padding: 14px;
+      vertical-align: top;
+      font-size: 13.5px;
+    }
+
+    .col-check {
+      width: 52px;
+      text-align: center;
+    }
+
+    .item-checkbox {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .item-header-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text-primary);
+    }
+
+    tr.is-purchased .item-name {
+      text-decoration: line-through;
+      color: var(--emerald);
+    }
+
+    .qty-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .channel-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      display: inline-block;
+    }
+
+    .channel-online {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: var(--indigo-border);
+    }
+
+    .channel-offline {
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      border-color: var(--teal-border);
+    }
+
+    .item-specs {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .item-specs strong {
+      color: var(--indigo);
+      font-weight: 600;
+    }
+
+    .item-usage {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Final Price Input */
+    .col-price {
+      width: 160px;
+    }
+
+    .price-input-group {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .price-input-group:focus-within {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .price-input-group.has-value {
+      border-color: var(--emerald-border);
+      background: #f0fdf4;
+    }
+
+    .price-prefix {
+      padding: 7px 8px 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.03);
+      border-right: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .price-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+      text-align: right;
+    }
+
+    .price-input::placeholder {
+      font-weight: 400;
+      color: #94a3b8;
+    }
+
+    .print-price-text {
+      display: none;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Receipt Upload Zone */
+    .col-receipt {
+      width: 245px;
+    }
+
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      border: 1px dashed #a5b4fc;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .upload-label:hover {
+      background: #e0e7ff;
+      border-color: var(--indigo);
+    }
+
+    .upload-input {
+      display: none;
+    }
+
+    .receipt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .receipt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 3px 6px 3px 4px;
+      max-width: 225px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s;
+    }
+
+    .receipt-chip:hover {
+      border-color: var(--indigo);
+    }
+
+    .chip-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .chip-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .chip-pdf-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chip-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 132px;
+    }
+
+    .chip-remove {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 3px;
+      border-radius: 4px;
+    }
+
+    .chip-remove:hover {
+      color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    /* Delete Item Button */
+    .col-action {
+      width: 46px;
+      text-align: center;
+    }
+
+    .btn-icon-delete {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-icon-delete:hover {
+      color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .bom-table tfoot td {
+      background: #f8fafc;
+      border-top: 2px solid var(--border-strong);
+      padding: 14px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* ==================== ADD CUSTOM ITEM FORM ==================== */
+    .add-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .add-card-header {
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .add-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-form {
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+    }
+
+    .add-card.collapsed .add-form {
+      display: none;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    .span-2 { grid-column: span 2; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    /* ==================== MODALS & TOAST ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .modal-box.preview-box {
+      max-width: 820px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-body {
+      padding: 18px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      overflow-y: auto;
+    }
+
+    .preview-stage {
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      min-height: 300px;
+      max-height: 62vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 12px;
+    }
+
+    .preview-stage img {
+      max-width: 100%;
+      max-height: 58vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .preview-stage embed {
+      width: 100%;
+      height: 58vh;
+      border: none;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==================== PRINT RECEIPT APPENDIX ==================== */
+    .print-only-appendix {
+      display: none;
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bom-table thead {
+        display: none;
+      }
+
+      .bom-table, .bom-table tbody, .bom-table tr, .bom-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .bom-table tbody tr {
+        padding: 14px;
+        position: relative;
+      }
+
+      .bom-table td {
+        padding: 6px 0;
+      }
+
+      .col-check {
+        width: auto;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .col-price, .col-receipt {
+        width: 100%;
+      }
+
+      .col-action {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: auto;
+      }
+
+      .bom-table tfoot, .bom-table tfoot tr, .bom-table tfoot td {
+        display: block;
+        width: 100%;
+      }
+
+      .span-4, .span-3, .span-2, .span-6 {
+        grid-column: span 12;
+      }
+    }
+
+    /* ==================== PRINT / SAVE PDF ==================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding-bottom: 0 !important;
+      }
+
+      .no-print,
+      .header-actions,
+      .toolbar,
+      .add-card,
+      .upload-label,
+      .chip-remove,
+      .col-action,
+      .modal-backdrop,
+      .toast,
+      .price-input-group {
+        display: none !important;
+      }
+
+      .print-price-text {
+        display: inline !important;
+      }
+
+      .app-header {
+        position: static;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-bottom: 2px solid #0f172a;
+        box-shadow: none !important;
+      }
+
+      .header-title {
+        color: #0f172a !important;
+        font-size: 18px !important;
+      }
+
+      .header-subtitle, .badge-sub {
+        color: #475569 !important;
+      }
+
+      .badge-project {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+      }
+
+      .container {
+        margin-top: 12px;
+        padding: 0;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px;
+      }
+
+      .stat-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 8px 10px !important;
+      }
+
+      .stat-value {
+        font-size: 18px !important;
+      }
+
+      .table-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .bom-table {
+        display: table !important;
+        font-size: 11px !important;
+      }
+
+      .bom-table thead {
+        display: table-header-group !important;
+      }
+
+      .bom-table tbody, .bom-table tfoot {
+        display: table-row-group !important;
+      }
+
+      .bom-table tr {
+        display: table-row !important;
+        page-break-inside: avoid;
+      }
+
+      .bom-table th, .bom-table td {
+        display: table-cell !important;
+        padding: 7px 8px !important;
+      }
+
+      .bom-table thead th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-bottom: 1.5px solid #0f172a;
+      }
+
+      .print-only-appendix {
+        display: block !important;
+        margin-top: 24px;
+      }
+
+      .appendix-title {
+        font-size: 15px;
+        font-weight: 700;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 14px;
+      }
+
+      .appendix-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .appendix-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px;
+        page-break-inside: avoid;
+      }
+
+      .appendix-card img {
+        width: 100%;
+        max-height: 260px;
+        object-fit: contain;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        margin-bottom: 8px;
+      }
+
+      .appendix-caption {
+        font-size: 11.5px;
+        color: #0f172a;
+      }
+
+      .appendix-pdf-list {
+        margin-top: 10px;
+        font-size: 12px;
+        padding-left: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title-group">
+        <div class="header-badges">
+          <span class="badge-project" id="ui-badge-project">SMJJ 1013</span>
+          <span class="badge-sub" id="ui-badge-sub"></span>
+        </div>
+        <h1 class="header-title" id="ui-header-title"></h1>
+        <p class="header-subtitle" id="ui-header-subtitle"></p>
+      </div>
+
+      <div class="header-actions no-print">
+        <!-- Segmented Language Toggle -->
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" id="lang-btn-en" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="lang-btn-zh" onclick="setLanguage('zh')">中文</button>
+        </div>
+
+        <button class="btn btn-emerald" onclick="exportCSV()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span id="ui-btn-csv"></span>
+        </button>
+        <button class="btn btn-dark-outline" onclick="exportMarkdown()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span id="ui-btn-md"></span>
+        </button>
+        <button class="btn btn-dark-outline" onclick="exportBackupJSON()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span id="ui-btn-backup"></span>
+        </button>
+        <label class="btn btn-dark-outline">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span id="ui-btn-restore"></span>
+          <input type="file" id="restore-json-input" accept="application/json,.json" style="display:none" onchange="handleRestoreJSON(event)" />
+        </label>
+        <button class="btn btn-white" onclick="prepareAndPrint()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span id="ui-btn-print"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="container">
+
+    <!-- 4 KPI Summary Cards -->
+    <section class="dashboard-grid">
+      <!-- Card 1: Progress -->
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label" id="ui-kpi-progress-label"></span>
+          <span class="stat-pill" id="stat-progress-pct">0%</span>
+        </div>
+        <div class="stat-value" id="stat-progress-text">0 / 13</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="stat-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Actual Spend -->
+      <div class="stat-card highlight-spend">
+        <div class="stat-top">
+          <span class="stat-label" id="ui-kpi-spend-label"></span>
+          <span class="stat-pill emerald" id="stat-priced-badge">0 / 13</span>
+        </div>
+        <div class="stat-value emerald" id="stat-total-spend">RM 0.00</div>
+        <div class="stat-sub" id="stat-spend-sub"></div>
+      </div>
+
+      <!-- Card 3: Receipts Uploaded -->
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label" id="ui-kpi-receipts-label"></span>
+          <span class="stat-pill" id="stat-receipt-files-badge">0</span>
+        </div>
+        <div class="stat-value" id="stat-receipt-items">0 / 13</div>
+        <div class="stat-sub" id="ui-kpi-receipts-sub"></div>
+      </div>
+
+      <!-- Card 4: Remaining -->
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label" id="ui-kpi-remaining-label"></span>
+          <span class="stat-pill amber" id="stat-remaining-badge">13</span>
+        </div>
+        <div class="stat-value" id="stat-remaining-text">13</div>
+        <div class="stat-sub" id="stat-remaining-sub"></div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="toolbar no-print">
+      <div class="filter-pills" id="filter-pills">
+        <button class="pill-btn active" data-filter="all" onclick="setFilter('all')" id="ui-filter-all"></button>
+        <button class="pill-btn" data-filter="online" onclick="setFilter('online')" id="ui-filter-online"></button>
+        <button class="pill-btn" data-filter="offline" onclick="setFilter('offline')" id="ui-filter-offline"></button>
+        <button class="pill-btn" data-filter="unpurchased" onclick="setFilter('unpurchased')" id="ui-filter-unpurchased"></button>
+        <button class="pill-btn" data-filter="purchased" onclick="setFilter('purchased')" id="ui-filter-purchased"></button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="search-wrap">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="search-input" class="search-input" oninput="renderTable()" />
+        </div>
+        <button class="btn btn-rose-soft" onclick="requestResetAll()" id="ui-btn-reset"></button>
+      </div>
+    </section>
+
+    <!-- Main BOM & Expense Table -->
+    <section class="table-card">
+      <div class="table-wrap">
+        <table class="bom-table">
+          <thead>
+            <tr>
+              <th class="col-check" id="ui-th-done"></th>
+              <th id="ui-th-item"></th>
+              <th class="col-price" id="ui-th-price"></th>
+              <th class="col-receipt" id="ui-th-receipt"></th>
+              <th class="col-action no-print" id="ui-th-del"></th>
+            </tr>
+          </thead>
+          <tbody id="bom-tbody">
+            <!-- Rendered dynamically -->
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" style="text-align:right; color: var(--text-secondary);" id="ui-footer-total-label"></td>
+              <td id="table-total-spend" style="color: var(--emerald); font-size: 16px;">RM 0.00</td>
+              <td colspan="2" id="table-total-meta" style="font-size: 12px; font-weight: 500; color: var(--text-muted);"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Collapsible Add Custom Item Form -->
+    <section class="add-card collapsed no-print" id="add-card">
+      <div class="add-card-header" onclick="toggleAddCard()">
+        <div class="add-card-title">
+          <span style="color: var(--indigo); font-size: 16px;">+</span>
+          <span id="ui-add-title"></span>
+        </div>
+        <span id="add-card-toggle-label" style="font-size: 12px; color: var(--text-muted); font-weight: 600;"></span>
+      </div>
+      <form class="add-form" id="add-item-form" onsubmit="handleAddItem(event)">
+        <div class="form-field span-4">
+          <label for="add-name" id="ui-lbl-name"></label>
+          <input type="text" id="add-name" class="form-input" required />
+        </div>
+        <div class="form-field span-3">
+          <label for="add-qty" id="ui-lbl-qty"></label>
+          <input type="text" id="add-qty" class="form-input" required />
+        </div>
+        <div class="form-field span-3">
+          <label for="add-channel" id="ui-lbl-channel"></label>
+          <select id="add-channel" class="form-input">
+            <option value="online" id="ui-opt-online"></option>
+            <option value="offline" id="ui-opt-offline"></option>
+          </select>
+        </div>
+        <div class="form-field span-2">
+          <label for="add-price" id="ui-lbl-price"></label>
+          <input type="number" id="add-price" class="form-input" step="0.01" min="0" placeholder="0.00" />
+        </div>
+        <div class="form-field span-6">
+          <label for="add-specs" id="ui-lbl-specs"></label>
+          <input type="text" id="add-specs" class="form-input" required />
+        </div>
+        <div class="form-field span-6">
+          <label for="add-purpose" id="ui-lbl-purpose"></label>
+          <input type="text" id="add-purpose" class="form-input" required />
+        </div>
+        <div class="span-12" style="display:flex; justify-content:flex-end; margin-top:4px;">
+          <button type="submit" class="btn btn-indigo" id="ui-btn-add-submit"></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Print-Only Receipt Appendix -->
+    <section class="print-only-appendix" id="print-receipt-appendix"></section>
+
+  </main>
+
+  <!-- ==================== RECEIPT PREVIEW MODAL ==================== -->
+  <div class="modal-backdrop no-print" id="preview-modal" onclick="closePreviewOnBackdrop(event)">
+    <div class="modal-box preview-box">
+      <div class="modal-header">
+        <div class="modal-title" id="preview-title"></div>
+        <button class="btn btn-white" style="padding: 5px 10px;" onclick="closePreviewModal()" id="ui-modal-close-x"></button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-stage" id="preview-stage"></div>
+        <div id="preview-meta" style="margin-top:10px; font-size:12px; color: var(--text-muted);"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-rose-soft" id="preview-delete-btn"></button>
+        <div class="modal-footer-right">
+          <a id="preview-download-btn" class="btn btn-indigo" download></a>
+          <button type="button" class="btn btn-white" onclick="closePreviewModal()" id="ui-modal-close-btn"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div class="modal-backdrop no-print" id="confirm-modal" onclick="closeConfirmOnBackdrop(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="confirm-title"></div>
+      </div>
+      <div class="modal-body" id="confirm-message"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-white" onclick="closeConfirmModal()" id="ui-confirm-cancel"></button>
+          <button type="button" class="btn btn-rose-soft" id="confirm-ok-btn"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div class="toast no-print" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       0. SAFE STORAGE WRAPPERS (Prevents mobile file:// SecurityError crashes)
+       ========================================================================= */
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage ? window.localStorage.getItem(key) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, value);
+        }
+      } catch (e) {
+        console.warn('localStorage restricted in this mobile context:', e);
+      }
+    }
+
+    /* =========================================================================
+       1. I18N DICTIONARY (Modular Bilingual Support)
+       ========================================================================= */
+    const I18N = {
+      en: {
+        pageTitle: 'SMJJ 1013 Automatic Single-Sheet Tissue Dispenser — Procurement & Expense Tracker',
+        badgeSub: 'Sled-Integrated 3×AAA Battery + NE555 Hardware Timer (Zero Cross-Wires)',
+        headerTitle: 'Automatic Single-Sheet Tissue Dispenser · Procurement & Expense Tracker',
+        headerSubtitle: 'Record actual purchase prices, attach receipts/proofs, and export offline backups or reports.',
+        btnCsv: 'Export Excel (CSV)',
+        btnMd: 'Export Markdown',
+        btnBackup: 'Backup (.json)',
+        btnRestore: 'Restore Backup',
+        btnPrint: 'Print / Save PDF',
+        kpiProgressLabel: 'Procurement Progress',
+        kpiSpendLabel: 'Total Actual Spend',
+        kpiReceiptsLabel: 'Receipts Uploaded',
+        kpiReceiptsSub: 'Supports JPG, PNG, WebP & PDF stored offline',
+        kpiRemainingLabel: 'Remaining Items',
+        kpiPricedCount: (priced, total) => `${priced} / ${total} priced`,
+        kpiSpendEmpty: 'Enter final purchase prices below to calculate total',
+        kpiSpendSub: (n) => `Summed across ${n} priced item(s)`,
+        kpiFilesBadge: (n) => `${n} file(s)`,
+        kpiRemainingSub: (n) => n === 0 ? 'All BOM items purchased' : `${n} item(s) remaining to buy`,
+        kpiRemainingBadge: (n) => `${n} left`,
+        filterAll: 'All',
+        filterOnline: 'Online Maker Store',
+        filterOffline: 'MR.DIY / Hardware',
+        filterUnpurchased: 'Unpurchased',
+        filterPurchased: 'Purchased',
+        searchPlaceholder: 'Search item, specs, or purpose...',
+        btnReset: 'Reset All',
+        thDone: 'Done',
+        thItem: 'Component & Key Specifications',
+        thPrice: 'Final Price (RM)',
+        thReceipt: 'Receipt / Purchase Proof',
+        thDel: 'Del',
+        footerTotalLabel: 'Total Actual Spend:',
+        footerMeta: (priced, total, files) => `${priced} of ${total} items priced · ${files} receipt file(s) attached`,
+        addTitle: 'Add Custom / Extra BOM Item',
+        addExpand: 'Click to expand',
+        addCollapse: 'Click to collapse',
+        lblName: 'Item Name *',
+        phName: 'e.g., Standard Facial Tissue Pack',
+        lblQty: 'Quantity *',
+        phQty: 'e.g., 2 packs',
+        lblChannel: 'Purchase Channel',
+        optOnline: 'Online Maker Store',
+        optOffline: 'MR.DIY / Hardware',
+        lblPrice: 'Final Price (RM)',
+        lblSpecs: 'Key Specifications *',
+        phSpecs: 'e.g., 155 × 80 mm soft pack (interfolded)',
+        lblPurpose: 'Mounting Location & Purpose *',
+        phPurpose: 'e.g., Standard tissue stack for repeatability testing',
+        btnAddSubmit: '+ Add to Tracker',
+        specsPrefix: 'Specs:',
+        purposePrefix: 'Purpose:',
+        channelOnline: 'Online Maker Store',
+        channelOffline: 'MR.DIY / Hardware',
+        uploadBtn: 'Upload Receipt / Proof',
+        emptyState: 'No matching items found under the current filter.',
+        delItemTitle: 'Delete Item?',
+        delItemMsg: (name) => `Remove "${name}" and all attached receipts from your tracker?`,
+        resetTitle: 'Reset All Data?',
+        resetMsg: 'This will restore the default 13 BOM items, clear all prices and checkboxes, and delete all uploaded receipts.',
+        confirmCancel: 'Cancel',
+        confirmOk: 'Confirm',
+        modalCloseX: 'Close',
+        modalCloseBtn: 'Close',
+        modalDeleteFile: 'Delete File',
+        modalDownloadFile: 'Download File',
+        appendixTitle: 'Appendix: Uploaded Receipts & Purchase Proofs',
+        appendixPdfHeader: 'Attached PDF Documents:',
+        toastLang: 'Switched to English',
+        toastAdded: (name) => `Added "${name}"`,
+        toastDeleted: 'Item deleted',
+        toastReset: 'Tracker reset to default 13 items',
+        toastUploaded: (n) => `Uploaded ${n} receipt file(s)`,
+        toastUploadedTemp: (n) => `Attached ${n} file(s) (Export .json backup to save permanently)`,
+        toastFileRemoved: 'Receipt removed',
+        toastCsv: 'CSV spreadsheet exported',
+        toastMd: 'Markdown summary exported',
+        toastBackup: 'Full JSON backup exported',
+        toastRestored: (itemsN, filesN) => `Restored ${itemsN} items and ${filesN} receipt(s)`,
+        toastRestoreErr: 'Invalid backup JSON file',
+        csvHeaders: ['Status', 'Item Name', 'Key Specifications', 'Quantity', 'Channel', 'Final Price (RM)', 'Receipts Attached', 'Purpose'],
+        csvPurchased: 'Purchased',
+        csvPending: 'Pending',
+        csvTotalRow: 'TOTAL ACTUAL SPEND',
+        mdTitle: '# SMJJ 1013 Automatic Single-Sheet Tissue Dispenser — Procurement & Expense Report',
+        mdSummary: (done, total, spend, files) => `> **Progress:** ${done} / ${total} purchased | **Total Actual Spend:** RM ${spend} | **Receipts Attached:** ${files} file(s)`
+      },
+      zh: {
+        pageTitle: 'SMJJ 1013 自动单张纸巾分配器 — 采购与报销清单',
+        badgeSub: '滑架集成 3×AAA 电池仓 + NE555 硬件延时（零跨接线）',
+        headerTitle: '自动单张纸巾分配器 · 采购与报销清单',
+        headerSubtitle: '记录实际购买价格、上传收据/购买凭证，支持离线保存与多格式导出。',
+        btnCsv: '导出 Excel (CSV)',
+        btnMd: '导出 Markdown',
+        btnBackup: '备份 (.json)',
+        btnRestore: '恢复备份',
+        btnPrint: '打印 / 存 PDF',
+        kpiProgressLabel: '采购进度',
+        kpiSpendLabel: '实际总花销',
+        kpiReceiptsLabel: '已上传凭证',
+        kpiReceiptsSub: '支持 JPG、PNG、WebP 与 PDF 离线存储',
+        kpiRemainingLabel: '待采购',
+        kpiPricedCount: (priced, total) => `${priced} / ${total} 已填价`,
+        kpiSpendEmpty: '在下方填入最终购买价格以自动汇总',
+        kpiSpendSub: (n) => `已汇总 ${n} 项实际购买金额`,
+        kpiFilesBadge: (n) => `${n} 个文件`,
+        kpiRemainingSub: (n) => n === 0 ? '全部物料已采购完成' : `还有 ${n} 项物料待采购`,
+        kpiRemainingBadge: (n) => `剩 ${n} 项`,
+        filterAll: '全部',
+        filterOnline: '线上创客店',
+        filterOffline: '线下五金 / MR.DIY',
+        filterUnpurchased: '仅看未买',
+        filterPurchased: '已购买',
+        searchPlaceholder: '搜索物品名称、规格或用途...',
+        btnReset: '重置全部',
+        thDone: '已购',
+        thItem: '物料名称与核心规格',
+        thPrice: '最终价格 (RM)',
+        thReceipt: '收据 / 购买凭证',
+        thDel: '删除',
+        footerTotalLabel: '实际总花销合计：',
+        footerMeta: (priced, total, files) => `已填价 ${priced} / ${total} 项 · 共附加 ${files} 份凭证文件`,
+        addTitle: '添加自定义 / 补充采购物品',
+        addExpand: '点击展开',
+        addCollapse: '点击收起',
+        lblName: '物品名称 *',
+        phName: '例如：标准抽取式面巾纸',
+        lblQty: '购买数量 *',
+        phQty: '例如：2 包',
+        lblChannel: '采购渠道',
+        optOnline: '线上创客店',
+        optOffline: '线下五金 / MR.DIY',
+        lblPrice: '最终价格 (RM)',
+        lblSpecs: '核心规格参数 *',
+        phSpecs: '例如：155 × 80 mm 软包互扣抽纸',
+        lblPurpose: '安装位置与用途 *',
+        phPurpose: '例如：用于重复性出纸测试的标准纸堆',
+        btnAddSubmit: '+ 添加到清单',
+        specsPrefix: '规格：',
+        purposePrefix: '用途：',
+        channelOnline: '线上创客店',
+        channelOffline: '线下五金 / MR.DIY',
+        uploadBtn: '上传收据 / 凭证',
+        emptyState: '当前筛选条件下没有匹配的物品。',
+        delItemTitle: '确认删除物品？',
+        delItemMsg: (name) => `确定要从清单中删除「${name}」及其关联的所有收据凭证吗？`,
+        resetTitle: '确认重置全部数据？',
+        resetMsg: '此操作将恢复默认的 13 项物料，清空所有已填价格、勾选状态并删除全部已上传凭证。',
+        confirmCancel: '取消',
+        confirmOk: '确认',
+        modalCloseX: '关闭',
+        modalCloseBtn: '关闭',
+        modalDeleteFile: '删除凭证',
+        modalDownloadFile: '下载文件',
+        appendixTitle: '附件：已上传收据与购买凭证汇总',
+        appendixPdfHeader: '已附加 PDF 文档列表：',
+        toastLang: '已切换为中文',
+        toastAdded: (name) => `已添加「${name}」`,
+        toastDeleted: '已删除该物品',
+        toastReset: '已重置为默认 13 项物料清单',
+        toastUploaded: (n) => `已上传 ${n} 份收据凭证`,
+        toastUploadedTemp: (n) => `已附加 ${n} 份凭证（建议点「备份 .json」保存以防手机清理缓存）`,
+        toastFileRemoved: '已移除凭证文件',
+        toastCsv: '已导出 Excel (CSV) 表格',
+        toastMd: '已导出 Markdown 汇总文档',
+        toastBackup: '已导出全量 JSON 备份文件',
+        toastRestored: (itemsN, filesN) => `已恢复 ${itemsN} 项物料及 ${filesN} 份收据`,
+        toastRestoreErr: '备份文件格式无效，无法恢复',
+        csvHeaders: ['状态', '物品名称', '核心规格参数', '数量', '购买渠道', '最终价格 (RM)', '已传凭证数', '安装位置与用途'],
+        csvPurchased: '已购买',
+        csvPending: '待购买',
+        csvTotalRow: '实际总花销合计',
+        mdTitle: '# SMJJ 1013 自动单张纸巾分配器 — 采购与报销清单',
+        mdSummary: (done, total, spend, files) => `> **采购进度：** ${done} / ${total} 项已完成 | **实际总花销：** RM ${spend} | **已上传凭证：** ${files} 份`
+      }
+    };
+
+    /* =========================================================================
+       2. DEFAULT 13 BOM ITEMS (Bilingual)
+       ========================================================================= */
+    const STORAGE_ITEMS_KEY = 'smjj1013_bom_items_v1';
+    const STORAGE_LANG_KEY = 'smjj1013_bom_lang_v1';
+    const DB_NAME = 'smjj1013_receipts_db';
+    const DB_STORE = 'receipts';
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 1,
+        name_en: 'N20 Micro Metal Gear Motor',
+        name_zh: 'N20 微型金属减速电机',
+        spec_en: '6V, 60–100 RPM, 3 mm D-shaft (10–12 mm shaft length) — DO NOT buy >200 RPM high-speed models',
+        spec_zh: '6V，转速 60–100 RPM，3 mm D 型轴（轴长 10–12 mm）— 切勿买 >200 RPM 高速款',
+        qty_en: '1–2 pcs',
+        qty_zh: '1–2 个',
+        purpose_en: 'Mounts into right motor slot on Sinking Sled to drive the friction roller',
+        purpose_zh: '装入滑架右侧电机槽，驱动搓纸轮送纸',
+        channel: 'online',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 2,
+        name_en: '5V NE555 Delay Relay Module',
+        name_zh: '5V NE555 延时继电器模块',
+        spec_en: '5V DC, adjustable blue potentiometer, compact narrow strip (width ≤ 22 mm)',
+        spec_zh: '5V 供电，带蓝色电位器可调延时，紧凑窄条版（宽度 ≤ 22 mm）',
+        qty_en: '1 pc',
+        qty_zh: '1 块',
+        purpose_en: 'Mounts on right edge of sled to set single-sheet feed duration and help balance weight',
+        purpose_zh: '贴于滑架最右侧空位，控制单次出纸时间并参与右侧配平',
+        channel: 'online',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 3,
+        name_en: 'Momentary Push Button Switch',
+        name_zh: '自复位点动按钮开关',
+        spec_en: '2-pin or 4-pin tactile micro switch (pre-wired leads preferred for solderless assembly)',
+        spec_zh: '2 脚或 4 脚轻触微动开关（带预焊引线更省事，免焊接）',
+        qty_en: '1–2 pcs',
+        qty_zh: '1–2 个',
+        purpose_en: 'Mounts next to NE555 module on sled to trigger one dispense cycle per press',
+        purpose_zh: '贴于滑架右侧模块旁，按下触发单次出纸',
+        channel: 'online',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 4,
+        name_en: '3× AAA Battery Holder',
+        name_zh: '3 节 AAA 电池盒',
+        spec_en: 'Single-layer flat 3×1 layout, open-frame thin profile (outer size ≤ 54.5 × 38.5 × 8.0 mm)',
+        spec_zh: '单层平铺 3×1 排列，无盖薄款（外廓 ≤ 54.5 × 38.5 × 8.0 mm）',
+        qty_en: '1–2 pcs',
+        qty_zh: '1–2 个',
+        purpose_en: 'Fits into left battery pocket on Sinking Sled for self-contained zero-cross-wire power',
+        purpose_zh: '嵌入滑架左侧新建电池卡槽内，实现零跨接线供电',
+        channel: 'online',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 5,
+        name_en: 'AAA 1.5V Batteries',
+        name_zh: 'AAA 1.5V 电池',
+        spec_en: '1.5V primary Lithium-Iron (Li-FeS2) recommended (lighter & lower voltage drop) or fresh Alkaline',
+        spec_zh: '推荐 1.5V 一次性锂铁干电池（更轻且 4.5V 压降小）或全新碱性电池',
+        qty_en: '6–8 cells',
+        qty_zh: '6–8 节',
+        purpose_en: '3 cells for daily testing, 3 fresh cells reserved for live competition demonstration',
+        purpose_zh: '3 节日常调试，3 节留作竞赛现场更换保证继电器吸合干脆',
+        channel: 'offline',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 6,
+        name_en: 'Silicone O-Rings (O-Ring)',
+        name_zh: '硅胶 O 型圈 (O-Ring)',
+        spec_en: 'Inner Diameter (ID) 14–15 mm × Cross-Section (CS) 2.5 mm — DO NOT buy 3.0 mm thickness',
+        spec_zh: '内径 (ID) 14–15 mm × 线径 (CS) 2.5 mm — 切勿买 3.0 mm 粗款',
+        qty_en: '1 pack',
+        qty_zh: '1 包',
+        purpose_en: 'Seated into the two grooves of 03_Friction_Roller to grip the top tissue sheet',
+        purpose_zh: '套在 03_Friction_Roller 两条凹槽内提供高静摩擦力搓纸',
+        channel: 'online',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 7,
+        name_en: '3 mm Stainless Steel Dowel Pin / Shaft',
+        name_zh: '3mm 不锈钢光轴 / 定位销',
+        spec_en: 'Ø3.0 mm × 15–20 mm length (or cut smooth shank of an M3 × 20 mm bolt)',
+        spec_zh: 'Ø3.0 mm × 长 15–20 mm（或截断螺帽的 M3×20 长螺丝光杆替代）',
+        qty_en: '1–2 pcs',
+        qty_zh: '1–2 根',
+        purpose_en: 'Inserts into left Ø3.20 mm support hole on sled to keep friction roller coaxial',
+        purpose_zh: '插入滑架左侧 Ø3.20 mm 支撑轴孔，保证搓纸轮同轴旋转不悬空',
+        channel: 'online',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 8,
+        name_en: 'Self-Adhesive Silicone Anti-Slip Pad',
+        name_zh: '自粘硅胶止滑垫片',
+        spec_en: '1.0–1.5 mm thickness (cuttable flat sheet, trimmed to ~85 × 8 mm strip)',
+        spec_zh: '厚度 1.0–1.5 mm（可自由裁剪，裁成约 85 × 8 mm 小条）',
+        qty_en: '1 sheet',
+        qty_zh: '1 张',
+        purpose_en: 'Applied along underside rear lip of sled exit slot to separate top sheet from second sheet',
+        purpose_zh: '贴在滑架前侧出纸口下沿，利用摩擦差阻挡第二张纸被连带抽出',
+        channel: 'offline',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 9,
+        name_en: 'Counterweight & Pressure-Dispersion Shims',
+        name_zh: '调平配重与减压垫片',
+        spec_en: 'M3 metal hex nuts (15–20 pcs) or 5g wheel weights + 0.5–1.0 mm smooth thin PVC/plastic sheet',
+        spec_zh: 'M3 金属螺母（15–20 颗）或 5g 贴片配重块 + 0.5–1.0 mm 光滑薄塑料片',
+        qty_en: '1 set',
+        qty_zh: '1 份',
+        purpose_en: 'Nuts/weights balance right edge of sled; smooth plastic shims disperse roller contact pressure',
+        purpose_zh: '螺母/配重贴滑架右边缘调平重心；薄塑料片备用贴底面分散滚轮局部压力',
+        channel: 'offline',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 10,
+        name_en: 'Short Hook-Up Wires & Mounting Tape',
+        name_zh: '短连接线与固定双面胶',
+        spec_en: '26AWG / 28AWG flexible silicone wire (Red & Black, 0.5 m each) + foam double-sided tape',
+        spec_zh: '26AWG/28AWG 软硅胶线（红黑各 0.5 m）+ 泡棉双面胶',
+        qty_en: '1 set',
+        qty_zh: '1 套',
+        purpose_en: 'Short internal jumpers on sled and foam tape for mounting module & battery holder',
+        purpose_zh: '仅用于滑架内部元件短接，双面胶用于固定模块与电池盒',
+        channel: 'offline',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 11,
+        name_en: 'Hot Melt Glue Sticks (with Mini Glue Gun)',
+        name_zh: '热熔胶棒（配迷你热熔胶枪）',
+        spec_en: 'Ø7 mm or Ø11 mm clear EVA glue sticks — for wire strain relief on N20 motor tabs & securing sled parts',
+        spec_zh: 'Ø7 mm 或 Ø11 mm 透明 EVA 热熔胶棒 — 用于 N20 电机焊片走线防拉扯与固定滑架元件',
+        qty_en: '1 pack',
+        qty_zh: '1 包',
+        purpose_en: 'Secures wiring along sled rear wall and prevents N20 motor tab pull-off',
+        purpose_zh: '沿滑架后壁固定走线并防止 N20 电机焊片受拉扯折断',
+        channel: 'offline',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 12,
+        name_en: 'Heat Shrink Tubing Kit',
+        name_zh: '热缩管套装',
+        spec_en: 'Ø2.0–4.0 mm polyolefin sleeves (assorted sizes) — for insulating N20 motor tab joints & wire splices',
+        spec_zh: 'Ø2.0–4.0 mm 聚烯烃热缩套管（多规格混合装）— 用于绝缘 N20 电机焊片接头与导线拼接',
+        qty_en: '1 pack',
+        qty_zh: '1 包',
+        purpose_en: 'Insulates solderless/soldered wire joints on N20 motor terminals and button leads',
+        purpose_zh: '包覆 N20 电机端子与按钮引线的免焊/焊接接头防止短路',
+        channel: 'online',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      },
+      {
+        id: 13,
+        name_en: 'Electrical Insulation Tape',
+        name_zh: '电工绝缘胶布',
+        spec_en: '18 mm × 5–10 m PVC electrical tape (Black/Red) — secondary wire insulation & cable bundling',
+        spec_zh: '18 mm × 5–10 m PVC 绝缘胶带（黑色/红色）— 用于导线二次绝缘与线束捆扎',
+        qty_en: '1 roll',
+        qty_zh: '1 卷',
+        purpose_en: 'Wraps exposed wire splices and prevents short circuits between adjacent motor tabs',
+        purpose_zh: '缠绕外露导线接头并隔离相邻电机焊片以防短路',
+        channel: 'offline',
+        purchased: false,
+        finalPrice: '',
+        custom: false
+      }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    let currentLang = safeGetStorage(STORAGE_LANG_KEY) === 'zh' ? 'zh' : 'en';
+    let items = [];
+    let receiptsMap = {};
+    let currentFilter = 'all';
+    let dbInstance = null;
+    let confirmCallback = null;
+
+    /* =========================================================================
+       4. INDEXEDDB FOR RECEIPTS (OFFLINE PERSISTENCE WITH MOBILE FALLBACK)
+       ========================================================================= */
+    function openReceiptDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) {
+            resolve(null);
+            return;
+          }
+          const req = window.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            dbInstance = e.target.result;
+            resolve(dbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    }
+
+    function loadAllReceiptsFromDB() {
+      return new Promise((resolve) => {
+        if (!dbInstance) {
+          resolve({});
+          return;
+        }
+        try {
+          const tx = dbInstance.transaction(DB_STORE, 'readonly');
+          const store = tx.objectStore(DB_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const map = {};
+            (req.result || []).forEach((rec) => {
+              if (!map[rec.itemId]) map[rec.itemId] = [];
+              map[rec.itemId].push(rec);
+            });
+            resolve(map);
+          };
+          req.onerror = () => resolve({});
+        } catch (err) {
+          resolve({});
+        }
+      });
+    }
+
+    function saveReceiptToDB(record) {
+      return new Promise((resolve) => {
+        if (!dbInstance) {
+          resolve(false);
+          return;
+        }
+        try {
+          const tx = dbInstance.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (err) {
+          resolve(false);
+        }
+      });
+    }
+
+    function deleteReceiptFromDB(receiptId) {
+      return new Promise((resolve) => {
+        if (!dbInstance) {
+          resolve(false);
+          return;
+        }
+        try {
+          const tx = dbInstance.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(receiptId);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (err) {
+          resolve(false);
+        }
+      });
+    }
+
+    function clearAllReceiptsFromDB() {
+      return new Promise((resolve) => {
+        if (!dbInstance) {
+          resolve(false);
+          return;
+        }
+        try {
+          const tx = dbInstance.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (err) {
+          resolve(false);
+        }
+      });
+    }
+
+    /* =========================================================================
+       5. STATE PERSISTENCE (WITH NON-DESTRUCTIVE AUTO-MERGE)
+       ========================================================================= */
+    function loadItems() {
+      try {
+        const raw = safeGetStorage(STORAGE_ITEMS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const existingIds = new Set(parsed.map((item) => item.id));
+            const missingDefaults = DEFAULT_ITEMS.filter((defItem) => !existingIds.has(defItem.id));
+            if (missingDefaults.length > 0) {
+              items = [...parsed, ...JSON.parse(JSON.stringify(missingDefaults))];
+              saveItems();
+            } else {
+              items = parsed;
+            }
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load items:', e);
+      }
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function saveItems() {
+      try {
+        safeSetStorage(STORAGE_ITEMS_KEY, JSON.stringify(items));
+      } catch (e) {
+        console.error('Failed to save items:', e);
+      }
+    }
+
+    /* =========================================================================
+       6. LANGUAGE & UI TEXT SYNCHRONIZATION
+       ========================================================================= */
+    function t(key, ...args) {
+      const dict = I18N[currentLang] || I18N.en;
+      const val = dict[key];
+      if (typeof val === 'function') return val(...args);
+      return val !== undefined ? val : key;
+    }
+
+    function getItemField(item, fieldBase) {
+      const langKey = `${fieldBase}_${currentLang}`;
+      const fallbackKey = `${fieldBase}_${currentLang === 'en' ? 'zh' : 'en'}`;
+      return item[langKey] || item[fallbackKey] || item[fieldBase] || '';
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === 'zh' ? 'zh' : 'en';
+      safeSetStorage(STORAGE_LANG_KEY, currentLang);
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+      applyStaticTranslations();
+      renderAll();
+      showToast(t('toastLang'));
+    }
+
+    function applyStaticTranslations() {
+      document.title = t('pageTitle');
+      document.getElementById('lang-btn-en').classList.toggle('active', currentLang === 'en');
+      document.getElementById('lang-btn-zh').classList.toggle('active', currentLang === 'zh');
+
+      document.getElementById('ui-badge-sub').textContent = t('badgeSub');
+      document.getElementById('ui-header-title').textContent = t('headerTitle');
+      document.getElementById('ui-header-subtitle').textContent = t('headerSubtitle');
+      document.getElementById('ui-btn-csv').textContent = t('btnCsv');
+      document.getElementById('ui-btn-md').textContent = t('btnMd');
+      document.getElementById('ui-btn-backup').textContent = t('btnBackup');
+      document.getElementById('ui-btn-restore').textContent = t('btnRestore');
+      document.getElementById('ui-btn-print').textContent = t('btnPrint');
+
+      document.getElementById('ui-kpi-progress-label').textContent = t('kpiProgressLabel');
+      document.getElementById('ui-kpi-spend-label').textContent = t('kpiSpendLabel');
+      document.getElementById('ui-kpi-receipts-label').textContent = t('kpiReceiptsLabel');
+      document.getElementById('ui-kpi-receipts-sub').textContent = t('kpiReceiptsSub');
+      document.getElementById('ui-kpi-remaining-label').textContent = t('kpiRemainingLabel');
+
+      document.getElementById('ui-filter-all').textContent = t('filterAll');
+      document.getElementById('ui-filter-online').textContent = t('filterOnline');
+      document.getElementById('ui-filter-offline').textContent = t('filterOffline');
+      document.getElementById('ui-filter-unpurchased').textContent = t('filterUnpurchased');
+      document.getElementById('ui-filter-purchased').textContent = t('filterPurchased');
+      document.getElementById('search-input').placeholder = t('searchPlaceholder');
+      document.getElementById('ui-btn-reset').textContent = t('btnReset');
+
+      document.getElementById('ui-th-done').textContent = t('thDone');
+      document.getElementById('ui-th-item').textContent = t('thItem');
+      document.getElementById('ui-th-price').textContent = t('thPrice');
+      document.getElementById('ui-th-receipt').textContent = t('thReceipt');
+      document.getElementById('ui-th-del').textContent = t('thDel');
+      document.getElementById('ui-footer-total-label').textContent = t('footerTotalLabel');
+
+      document.getElementById('ui-add-title').textContent = t('addTitle');
+      const isCollapsed = document.getElementById('add-card').classList.contains('collapsed');
+      document.getElementById('add-card-toggle-label').textContent = isCollapsed ? t('addExpand') : t('addCollapse');
+
+      document.getElementById('ui-lbl-name').textContent = t('lblName');
+      document.getElementById('add-name').placeholder = t('phName');
+      document.getElementById('ui-lbl-qty').textContent = t('lblQty');
+      document.getElementById('add-qty').placeholder = t('phQty');
+      document.getElementById('ui-lbl-channel').textContent = t('lblChannel');
+      document.getElementById('ui-opt-online').textContent = t('optOnline');
+      document.getElementById('ui-opt-offline').textContent = t('optOffline');
+      document.getElementById('ui-lbl-price').textContent = t('lblPrice');
+      document.getElementById('ui-lbl-specs').textContent = t('lblSpecs');
+      document.getElementById('add-specs').placeholder = t('phSpecs');
+      document.getElementById('ui-lbl-purpose').textContent = t('lblPurpose');
+      document.getElementById('add-purpose').placeholder = t('phPurpose');
+      document.getElementById('ui-btn-add-submit').textContent = t('btnAddSubmit');
+
+      document.getElementById('ui-modal-close-x').textContent = t('modalCloseX');
+      document.getElementById('ui-modal-close-btn').textContent = t('modalCloseBtn');
+      document.getElementById('ui-confirm-cancel').textContent = t('confirmCancel');
+      document.getElementById('confirm-ok-btn').textContent = t('confirmOk');
+    }
+
+    /* =========================================================================
+       7. RENDERING & CALCULATIONS
+       ========================================================================= */
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateSummaryKPIs() {
+      const totalItems = items.length;
+      const purchasedCount = items.filter((i) => i.purchased).length;
+      const remainingCount = totalItems - purchasedCount;
+      const pct = totalItems === 0 ? 0 : Math.round((purchasedCount / totalItems) * 100);
+
+      let totalSpend = 0;
+      let pricedCount = 0;
+      items.forEach((item) => {
+        const val = parseFloat(item.finalPrice);
+        if (!isNaN(val) && val > 0) {
+          totalSpend += val;
+          pricedCount += 1;
+        }
+      });
+
+      let itemsWithReceipts = 0;
+      let totalReceiptFiles = 0;
+      items.forEach((item) => {
+        const list = receiptsMap[item.id] || [];
+        if (list.length > 0) {
+          itemsWithReceipts += 1;
+          totalReceiptFiles += list.length;
+        }
+      });
+
+      document.getElementById('stat-progress-pct').textContent = `${pct}%`;
+      document.getElementById('stat-progress-text').textContent = `${purchasedCount} / ${totalItems}`;
+      document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('stat-priced-badge').textContent = t('kpiPricedCount', pricedCount, totalItems);
+      document.getElementById('stat-total-spend').textContent = `RM ${totalSpend.toFixed(2)}`;
+      document.getElementById('stat-spend-sub').textContent =
+        pricedCount === 0 ? t('kpiSpendEmpty') : t('kpiSpendSub', pricedCount);
+
+      document.getElementById('stat-receipt-files-badge').textContent = t('kpiFilesBadge', totalReceiptFiles);
+      document.getElementById('stat-receipt-items').textContent = `${itemsWithReceipts} / ${totalItems}`;
+
+      document.getElementById('stat-remaining-badge').textContent = t('kpiRemainingBadge', remainingCount);
+      document.getElementById('stat-remaining-text').textContent = `${remainingCount}`;
+      document.getElementById('stat-remaining-sub').textContent = t('kpiRemainingSub', remainingCount);
+
+      document.getElementById('table-total-spend').textContent = `RM ${totalSpend.toFixed(2)}`;
+      document.getElementById('table-total-meta').textContent = t('footerMeta', pricedCount, totalItems, totalReceiptFiles);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('bom-tbody');
+      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+
+      const filtered = items.filter((item) => {
+        if (currentFilter === 'online' && item.channel !== 'online') return false;
+        if (currentFilter === 'offline' && item.channel !== 'offline') return false;
+        if (currentFilter === 'unpurchased' && item.purchased) return false;
+        if (currentFilter === 'purchased' && !item.purchased) return false;
+
+        if (query) {
+          const haystack = [
+            item.name_en, item.name_zh,
+            item.spec_en, item.spec_zh,
+            item.purpose_en, item.purpose_zh,
+            item.qty_en, item.qty_zh
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${escapeHTML(t('emptyState'))}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((item) => {
+          const name = getItemField(item, 'name');
+          const spec = getItemField(item, 'spec');
+          const qty = getItemField(item, 'qty');
+          const purpose = getItemField(item, 'purpose');
+          const channelLabel = item.channel === 'online' ? t('channelOnline') : t('channelOffline');
+          const channelClass = item.channel === 'online' ? 'channel-online' : 'channel-offline';
+
+          const priceVal = item.finalPrice !== '' && item.finalPrice !== null ? String(item.finalPrice) : '';
+          const numericPrice = parseFloat(priceVal);
+          const hasPrice = !isNaN(numericPrice) && numericPrice > 0;
+          const printPriceDisplay = hasPrice ? `RM ${numericPrice.toFixed(2)}` : '—';
+
+          const files = receiptsMap[item.id] || [];
+          const chipsHTML = files
+            .map((file) => {
+              const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+              const thumbHTML = isPdf
+                ? `<span class="chip-pdf-icon">PDF</span>`
+                : `<img src="${file.dataUrl}" alt="${escapeHTML(file.name)}" class="chip-thumb" />`;
+              return `
+                <div class="receipt-chip">
+                  <button type="button" class="chip-trigger" onclick="openPreviewModal('${escapeHTML(file.id)}')" title="${escapeHTML(file.name)}">
+                    ${thumbHTML}
+                    <span class="chip-name">${escapeHTML(file.name)}</span>
+                  </button>
+                  <button type="button" class="chip-remove" onclick="removeReceipt(${item.id}, '${escapeHTML(file.id)}')" aria-label="Remove">&times;</button>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <tr class="${item.purchased ? 'is-purchased' : ''}">
+              <td class="col-check">
+                <input type="checkbox" class="item-checkbox" ${item.purchased ? 'checked' : ''} onchange="togglePurchased(${item.id})" />
+              </td>
+              <td>
+                <div class="item-header-line">
+                  <span class="item-name">#${item.id} · ${escapeHTML(name)}</span>
+                  <span class="qty-badge">${escapeHTML(qty)}</span>
+                  <span class="channel-badge ${channelClass}">${escapeHTML(channelLabel)}</span>
+                </div>
+                <div class="item-specs"><strong>${escapeHTML(t('specsPrefix'))}</strong> ${escapeHTML(spec)}</div>
+                <div class="item-usage"><strong>${escapeHTML(t('purposePrefix'))}</strong> ${escapeHTML(purpose)}</div>
+              </td>
+              <td class="col-price">
+                <div class="price-input-group ${hasPrice ? 'has-value' : ''}">
+                  <span class="price-prefix">RM</span>
+                  <input
+                    type="number"
+                    class="price-input"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    value="${escapeHTML(priceVal)}"
+                    oninput="handlePriceInput(${item.id}, this)"
+                    onchange="handlePriceBlur(${item.id}, this)"
+                  />
+                </div>
+                <span class="print-price-text">${escapeHTML(printPriceDisplay)}</span>
+              </td>
+              <td class="col-receipt">
+                <label class="upload-label">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                  <span>${escapeHTML(t('uploadBtn'))}</span>
+                  <input type="file" class="upload-input" accept="image/*,application/pdf" multiple onchange="handleReceiptUpload(${item.id}, event)" />
+                </label>
+                <div class="receipt-chips">${chipsHTML}</div>
+              </td>
+              <td class="col-action no-print">
+                <button type="button" class="btn-icon-delete" onclick="requestDeleteItem(${item.id})" title="${escapeHTML(t('thDel'))}">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      updateSummaryKPIs();
+      renderTable();
+    }
+
+    /* =========================================================================
+       8. USER INTERACTIONS
+       ========================================================================= */
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('#filter-pills .pill-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderTable();
+    }
+
+    function togglePurchased(id) {
+      items = items.map((item) => (item.id === id ? { ...item, purchased: !item.purchased } : item));
+      saveItems();
+      renderAll();
+    }
+
+    function handlePriceInput(id, inputEl) {
+      const rawVal = inputEl.value;
+      items = items.map((item) => (item.id === id ? { ...item, finalPrice: rawVal } : item));
+      const num = parseFloat(rawVal);
+      const hasVal = !isNaN(num) && num > 0;
+      const group = inputEl.closest('.price-input-group');
+      if (group) group.classList.toggle('has-value', hasVal);
+      const printSpan = inputEl.closest('.col-price').querySelector('.print-price-text');
+      if (printSpan) printSpan.textContent = hasVal ? `RM ${num.toFixed(2)}` : '—';
+      saveItems();
+      updateSummaryKPIs();
+    }
+
+    function handlePriceBlur(id, inputEl) {
+      const num = parseFloat(inputEl.value);
+      const formatted = !isNaN(num) && num > 0 ? num.toFixed(2) : '';
+      inputEl.value = formatted;
+      items = items.map((item) => (item.id === id ? { ...item, finalPrice: formatted } : item));
+      saveItems();
+      updateSummaryKPIs();
+    }
+
+    function toggleAddCard() {
+      const card = document.getElementById('add-card');
+      card.classList.toggle('collapsed');
+      const isCollapsed = card.classList.contains('collapsed');
+      document.getElementById('add-card-toggle-label').textContent = isCollapsed ? t('addExpand') : t('addCollapse');
+    }
+
+    function handleAddItem(event) {
+      event.preventDefault();
+      const name = document.getElementById('add-name').value.trim();
+      const qty = document.getElementById('add-qty').value.trim();
+      const channel = document.getElementById('add-channel').value;
+      const rawPrice = document.getElementById('add-price').value.trim();
+      const specs = document.getElementById('add-specs').value.trim();
+      const purpose = document.getElementById('add-purpose').value.trim();
+
+      if (!name) return;
+
+      const maxId = items.reduce((max, item) => (item.id > max ? item.id : max), 0);
+      const numPrice = parseFloat(rawPrice);
+      const finalPrice = !isNaN(numPrice) && numPrice > 0 ? numPrice.toFixed(2) : '';
+
+      items.push({
+        id: maxId + 1,
+        name_en: name,
+        name_zh: name,
+        spec_en: specs,
+        spec_zh: specs,
+        qty_en: qty,
+        qty_zh: qty,
+        purpose_en: purpose,
+        purpose_zh: purpose,
+        channel,
+        purchased: false,
+        finalPrice,
+        custom: true
+      });
+
+      saveItems();
+      document.getElementById('add-item-form').reset();
+      renderAll();
+      showToast(t('toastAdded', name));
+    }
+
+    /* =========================================================================
+       9. RECEIPT UPLOAD, PREVIEW & DELETION
+       ========================================================================= */
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleReceiptUpload(itemId, event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      let uploadedCount = 0;
+      let savedToDB = true;
+      for (const file of files) {
+        try {
+          const dataUrl = await readFileAsDataURL(file);
+          const record = {
+            id: `rcpt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            itemId,
+            name: file.name,
+            type: file.type || 'application/octet-stream',
+            size: file.size || 0,
+            uploadedAt: new Date().toISOString(),
+            dataUrl
+          };
+          const ok = await saveReceiptToDB(record);
+          if (!ok) savedToDB = false;
+          if (!receiptsMap[itemId]) receiptsMap[itemId] = [];
+          receiptsMap[itemId].push(record);
+          uploadedCount += 1;
+        } catch (err) {
+          console.error('Receipt upload error:', err);
+        }
+      }
+
+      event.target.value = '';
+      if (uploadedCount > 0) {
+        renderAll();
+        showToast(savedToDB ? t('toastUploaded', uploadedCount) : t('toastUploadedTemp', uploadedCount));
+      }
+    }
+
+    async function removeReceipt(itemId, receiptId) {
+      await deleteReceiptFromDB(receiptId);
+      if (receiptsMap[itemId]) {
+        receiptsMap[itemId] = receiptsMap[itemId].filter((r) => r.id !== receiptId);
+      }
+      closePreviewModal();
+      renderAll();
+      showToast(t('toastFileRemoved'));
+    }
+
+    function openPreviewModal(receiptId) {
+      let targetFile = null;
+      let targetItemId = null;
+      Object.keys(receiptsMap).forEach((itemIdKey) => {
+        const found = (receiptsMap[itemIdKey] || []).find((r) => r.id === receiptId);
+        if (found) {
+          targetFile = found;
+          targetItemId = Number(itemIdKey);
+        }
+      });
+
+      if (!targetFile) return;
+
+      document.getElementById('preview-title').textContent = targetFile.name;
+      const stage = document.getElementById('preview-stage');
+      const isPdf = targetFile.type === 'application/pdf' || targetFile.name.toLowerCase().endsWith('.pdf');
+
+      if (isPdf) {
+        stage.innerHTML = `<embed src="${targetFile.dataUrl}" type="application/pdf" />`;
+      } else {
+        stage.innerHTML = `<img src="${targetFile.dataUrl}" alt="${escapeHTML(targetFile.name)}" />`;
+      }
+
+      const sizeKB = Math.max(1, Math.round((targetFile.size || 0) / 1024));
+      document.getElementById('preview-meta').textContent = `${targetFile.type} · ${sizeKB} KB`;
+
+      const dlBtn = document.getElementById('preview-download-btn');
+      dlBtn.href = targetFile.dataUrl;
+      dlBtn.download = targetFile.name;
+      dlBtn.textContent = t('modalDownloadFile');
+
+      const delBtn = document.getElementById('preview-delete-btn');
+      delBtn.textContent = t('modalDeleteFile');
+      delBtn.onclick = () => removeReceipt(targetItemId, targetFile.id);
+
+      document.getElementById('preview-modal').classList.add('open');
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.remove('open');
+      document.getElementById('preview-stage').innerHTML = '';
+    }
+
+    function closePreviewOnBackdrop(event) {
+      if (event.target.id === 'preview-modal') closePreviewModal();
+    }
+
+    /* =========================================================================
+       10. CONFIRMATION MODAL & TOAST
+       ========================================================================= */
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      confirmCallback = null;
+    }
+
+    function closeConfirmOnBackdrop(event) {
+      if (event.target.id === 'confirm-modal') closeConfirmModal();
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    function requestDeleteItem(itemId) {
+      const target = items.find((i) => i.id === itemId);
+      if (!target) return;
+      const itemName = getItemField(target, 'name');
+      openConfirmModal(t('delItemTitle'), t('delItemMsg', itemName), async () => {
+        const attached = receiptsMap[itemId] || [];
+        for (const file of attached) {
+          await deleteReceiptFromDB(file.id);
+        }
+        delete receiptsMap[itemId];
+        items = items.filter((i) => i.id !== itemId);
+        saveItems();
+        renderAll();
+        showToast(t('toastDeleted'));
+      });
+    }
+
+    function requestResetAll() {
+      openConfirmModal(t('resetTitle'), t('resetMsg'), async () => {
+        await clearAllReceiptsFromDB();
+        receiptsMap = {};
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        saveItems();
+        renderAll();
+        showToast(t('toastReset'));
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    /* =========================================================================
+       11. EXPORTS (CSV, MARKDOWN, JSON BACKUP/RESTORE, PRINT PDF)
+       ========================================================================= */
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCSV() {
+      const headers = t('csvHeaders');
+      let totalSpend = 0;
+
+      const rows = items.map((item) => {
+        const num = parseFloat(item.finalPrice);
+        const priceStr = !isNaN(num) && num > 0 ? num.toFixed(2) : '';
+        if (!isNaN(num) && num > 0) totalSpend += num;
+        const filesCount = (receiptsMap[item.id] || []).length;
+
+        return [
+          item.purchased ? t('csvPurchased') : t('csvPending'),
+          `#${item.id} ${getItemField(item, 'name')}`,
+          getItemField(item, 'spec'),
+          getItemField(item, 'qty'),
+          item.channel === 'online' ? t('channelOnline') : t('channelOffline'),
+          priceStr,
+          String(filesCount),
+          getItemField(item, 'purpose')
+        ];
+      });
+
+      rows.push(['', t('csvTotalRow'), '', '', '', totalSpend.toFixed(2), '', '']);
+
+      const csvBody =
+        '\uFEFF' +
+        [headers, ...rows]
+          .map((row) => row.map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
+          .join('\n');
+
+      const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(blob, `SMJJ1013_Procurement_${currentLang.toUpperCase()}.csv`);
+      showToast(t('toastCsv'));
+    }
+
+    function exportMarkdown() {
+      const purchasedCount = items.filter((i) => i.purchased).length;
+      let totalSpend = 0;
+      let totalFiles = 0;
+
+      items.forEach((item) => {
+        const num = parseFloat(item.finalPrice);
+        if (!isNaN(num) && num > 0) totalSpend += num;
+        totalFiles += (receiptsMap[item.id] || []).length;
+      });
+
+      const lines = [
+        t('mdTitle'),
+        '',
+        t('mdSummary', purchasedCount, items.length, totalSpend.toFixed(2), totalFiles),
+        ''
+      ];
+
+      items.forEach((item) => {
+        const box = item.purchased ? '[x]' : '[ ]';
+        const num = parseFloat(item.finalPrice);
+        const priceTag = !isNaN(num) && num > 0 ? `RM ${num.toFixed(2)}` : 'RM —';
+        const files = receiptsMap[item.id] || [];
+        const fileNote = files.length > 0 ? ` | Receipts: ${files.map((f) => f.name).join(', ')}` : '';
+        const ch = item.channel === 'online' ? t('channelOnline') : t('channelOffline');
+
+        lines.push(`- ${box} **#${item.id} ${getItemField(item, 'name')}** (${getItemField(item, 'qty')} · ${ch} · **${priceTag}**${fileNote})`);
+        lines.push(`  - ${t('specsPrefix')} ${getItemField(item, 'spec')}`);
+        lines.push(`  - ${t('purposePrefix')} ${getItemField(item, 'purpose')}`);
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8;' });
+      triggerDownload(blob, `SMJJ1013_Procurement_${currentLang.toUpperCase()}.md`);
+      showToast(t('toastMd'));
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        app: 'SMJJ1013_BOM_Tracker',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        lang: currentLang,
+        items,
+        receiptsMap
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, `SMJJ1013_Backup_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast(t('toastBackup'));
+    }
+
+    async function handleRestoreJSON(event) {
+      const file = (event.target.files || [])[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || !Array.isArray(data.items)) {
+          throw new Error('Invalid format');
+        }
+
+        await clearAllReceiptsFromDB();
+        receiptsMap = {};
+
+        let restoredFiles = 0;
+        const incomingReceipts = data.receiptsMap || {};
+        for (const itemIdKey of Object.keys(incomingReceipts)) {
+          const arr = incomingReceipts[itemIdKey] || [];
+          for (const rec of arr) {
+            if (rec && rec.id && rec.dataUrl) {
+              await saveReceiptToDB(rec);
+              if (!receiptsMap[rec.itemId]) receiptsMap[rec.itemId] = [];
+              receiptsMap[rec.itemId].push(rec);
+              restoredFiles += 1;
+            }
+          }
+        }
+
+        items = data.items;
+        saveItems();
+        renderAll();
+        showToast(t('toastRestored', items.length, restoredFiles));
+      } catch (err) {
+        console.error('Restore failed:', err);
+        showToast(t('toastRestoreErr'));
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function prepareAndPrint() {
+      const appendix = document.getElementById('print-receipt-appendix');
+      const imageCards = [];
+      const pdfNotes = [];
+
+      items.forEach((item) => {
+        const files = receiptsMap[item.id] || [];
+        const itemName = `#${item.id} ${getItemField(item, 'name')}`;
+        const num = parseFloat(item.finalPrice);
+        const priceTag = !isNaN(num) && num > 0 ? ` (RM ${num.toFixed(2)})` : '';
+
+        files.forEach((file) => {
+          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+          if (isPdf) {
+            pdfNotes.push(`<li><strong>${escapeHTML(itemName)}${escapeHTML(priceTag)}</strong>: ${escapeHTML(file.name)}</li>`);
+          } else {
+            imageCards.push(`
+              <div class="appendix-card">
+                <img src="${file.dataUrl}" alt="${escapeHTML(file.name)}" />
+                <div class="appendix-caption">
+                  <strong>${escapeHTML(itemName)}${escapeHTML(priceTag)}</strong><br/>
+                  <span>${escapeHTML(file.name)}</span>
+                </div>
+              </div>
+            `);
+          }
+        });
+      });
+
+      if (imageCards.length === 0 && pdfNotes.length === 0) {
+        appendix.innerHTML = '';
+      } else {
+        appendix.innerHTML = `
+          <div class="appendix-title">${escapeHTML(t('appendixTitle'))}</div>
+          ${imageCards.length > 0 ? `<div class="appendix-grid">${imageCards.join('')}</div>` : ''}
+          ${pdfNotes.length > 0 ? `<div style="margin-top:12px;"><strong>${escapeHTML(t('appendixPdfHeader'))}</strong><ul class="appendix-pdf-list">${pdfNotes.join('')}</ul></div>` : ''}
+        `;
+      }
+
+      window.print();
+    }
+
+    /* =========================================================================
+       12. INITIALIZATION
+       ========================================================================= */
+    async function initApp() {
+      try {
+        await openReceiptDB();
+        receiptsMap = await loadAllReceiptsFromDB();
+      } catch (err) {
+        receiptsMap = {};
+      }
+      loadItems();
+      applyStaticTranslations();
+      renderAll();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
