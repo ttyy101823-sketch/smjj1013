@@ -230,6 +230,97 @@
       gap: 18px;
     }
 
+    /* ==================== GITHUB SYNC STATUS BAR ==================== */
+    .sync-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sync-bar.status-synced {
+      border-color: var(--emerald-border);
+      background: #f0fdf4;
+    }
+
+    .sync-bar.status-conflict,
+    .sync-bar.status-local-dirty {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+
+    .sync-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .sync-status-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .sync-bar.status-synced .sync-dot { background: var(--emerald); }
+    .sync-bar.status-conflict .sync-dot,
+    .sync-bar.status-local-dirty .sync-dot { background: var(--amber); }
+    .sync-bar.status-checking .sync-dot { background: var(--indigo); }
+
+    .sync-size-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .sync-size-badge.warn {
+      background: var(--amber-soft);
+      color: #b45309;
+      border-color: var(--amber-border);
+    }
+
+    .sync-size-badge.danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+
+    .sync-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sync-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     /* ==================== 4 KPI CARDS ==================== */
     .dashboard-grid {
       display: grid;
@@ -475,6 +566,14 @@
     .col-check {
       width: 52px;
       text-align: center;
+    }
+
+    .mobile-done-label {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
     }
 
     .item-checkbox {
@@ -894,13 +993,17 @@
     .preview-stage {
       background: #0f172a;
       border-radius: var(--radius-md);
-      min-height: 300px;
+      min-height: 260px;
       max-height: 62vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 10px;
       overflow: auto;
       padding: 12px;
+      color: #cbd5e1;
+      text-align: center;
     }
 
     .preview-stage img {
@@ -912,10 +1015,15 @@
 
     .preview-stage embed {
       width: 100%;
-      height: 58vh;
+      height: 56vh;
       border: none;
       border-radius: 6px;
       background: #ffffff;
+    }
+
+    .preview-pdf-hint {
+      font-size: 12px;
+      color: #cbd5e1;
     }
 
     .modal-footer {
@@ -923,6 +1031,7 @@
       border-top: 1px solid var(--border);
       background: #f8fafc;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
@@ -950,6 +1059,7 @@
       pointer-events: none;
       transition: all 0.25s ease;
       z-index: 80;
+      max-width: calc(100vw - 44px);
     }
 
     .toast.show {
@@ -974,13 +1084,26 @@
         grid-template-columns: 1fr;
       }
 
-      .bom-table thead {
-        display: none;
+      .sync-bar {
+        flex-direction: column;
+        align-items: flex-start;
       }
 
-      .bom-table, .bom-table tbody, .bom-table tr, .bom-table td {
+      .sync-actions {
+        width: 100%;
+      }
+
+      .bom-table,
+      .bom-table tbody,
+      .bom-table tfoot,
+      .bom-table tr,
+      .bom-table td {
         display: block;
         width: 100%;
+      }
+
+      .bom-table thead {
+        display: none;
       }
 
       .bom-table tbody tr {
@@ -995,9 +1118,14 @@
       .col-check {
         width: auto;
         text-align: left;
-        display: flex;
+        display: flex !important;
         align-items: center;
         gap: 8px;
+        padding-right: 40px !important;
+      }
+
+      .mobile-done-label {
+        display: inline;
       }
 
       .col-price, .col-receipt {
@@ -1008,12 +1136,20 @@
         position: absolute;
         top: 12px;
         right: 12px;
-        width: auto;
+        width: auto !important;
       }
 
-      .bom-table tfoot, .bom-table tfoot tr, .bom-table tfoot td {
-        display: block;
-        width: 100%;
+      .bom-table tfoot td {
+        text-align: left !important;
+        padding: 6px 14px;
+      }
+
+      .bom-table tfoot td:first-child {
+        padding-top: 12px;
+      }
+
+      .bom-table tfoot td:last-child {
+        padding-bottom: 12px;
       }
 
       .span-4, .span-3, .span-2, .span-6 {
@@ -1038,7 +1174,8 @@
       .col-action,
       .modal-backdrop,
       .toast,
-      .price-input-group {
+      .price-input-group,
+      .mobile-done-label {
         display: none !important;
       }
 
@@ -1103,8 +1240,12 @@
         display: table-header-group !important;
       }
 
-      .bom-table tbody, .bom-table tfoot {
+      .bom-table tbody {
         display: table-row-group !important;
+      }
+
+      .bom-table tfoot {
+        display: table-footer-group !important;
       }
 
       .bom-table tr {
@@ -1192,15 +1333,15 @@
           <button type="button" class="lang-btn" id="lang-btn-zh" onclick="setLanguage('zh')">中文</button>
         </div>
 
-        <button class="btn btn-emerald" onclick="exportCSV()">
+        <button type="button" class="btn btn-emerald" onclick="exportCSV()">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span id="ui-btn-csv"></span>
         </button>
-        <button class="btn btn-dark-outline" onclick="exportMarkdown()">
+        <button type="button" class="btn btn-dark-outline" onclick="exportMarkdown()">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span id="ui-btn-md"></span>
         </button>
-        <button class="btn btn-dark-outline" onclick="exportBackupJSON()">
+        <button type="button" class="btn btn-dark-outline" onclick="exportBackupJSON()">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
           <span id="ui-btn-backup"></span>
         </button>
@@ -1209,7 +1350,7 @@
           <span id="ui-btn-restore"></span>
           <input type="file" id="restore-json-input" accept="application/json,.json" style="display:none" onchange="handleRestoreJSON(event)" />
         </label>
-        <button class="btn btn-white" onclick="prepareAndPrint()">
+        <button type="button" class="btn btn-white" onclick="prepareAndPrint()">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
           <span id="ui-btn-print"></span>
         </button>
@@ -1219,6 +1360,22 @@
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="container">
+
+    <!-- GitHub data.json Sync Status Bar -->
+    <section class="sync-bar status-checking no-print" id="sync-bar">
+      <div class="sync-info">
+        <div class="sync-status-line">
+          <span class="sync-dot"></span>
+          <span id="sync-status-text"></span>
+          <span class="sync-size-badge" id="sync-size-badge" style="display:none;"></span>
+        </div>
+        <div class="sync-note" id="sync-privacy-note"></div>
+      </div>
+      <div class="sync-actions">
+        <button type="button" class="btn btn-white" style="padding:6px 11px; font-size:12px;" onclick="syncFromGitHub(true)" id="ui-btn-sync-refresh"></button>
+        <button type="button" class="btn btn-indigo" style="padding:6px 11px; font-size:12px; display:none;" onclick="loadPendingGitHubData()" id="ui-btn-sync-load"></button>
+      </div>
+    </section>
 
     <!-- 4 KPI Summary Cards -->
     <section class="dashboard-grid">
@@ -1268,11 +1425,11 @@
     <!-- Filter & Search Toolbar -->
     <section class="toolbar no-print">
       <div class="filter-pills" id="filter-pills">
-        <button class="pill-btn active" data-filter="all" onclick="setFilter('all')" id="ui-filter-all"></button>
-        <button class="pill-btn" data-filter="online" onclick="setFilter('online')" id="ui-filter-online"></button>
-        <button class="pill-btn" data-filter="offline" onclick="setFilter('offline')" id="ui-filter-offline"></button>
-        <button class="pill-btn" data-filter="unpurchased" onclick="setFilter('unpurchased')" id="ui-filter-unpurchased"></button>
-        <button class="pill-btn" data-filter="purchased" onclick="setFilter('purchased')" id="ui-filter-purchased"></button>
+        <button type="button" class="pill-btn active" data-filter="all" onclick="setFilter('all')" id="ui-filter-all"></button>
+        <button type="button" class="pill-btn" data-filter="online" onclick="setFilter('online')" id="ui-filter-online"></button>
+        <button type="button" class="pill-btn" data-filter="offline" onclick="setFilter('offline')" id="ui-filter-offline"></button>
+        <button type="button" class="pill-btn" data-filter="unpurchased" onclick="setFilter('unpurchased')" id="ui-filter-unpurchased"></button>
+        <button type="button" class="pill-btn" data-filter="purchased" onclick="setFilter('purchased')" id="ui-filter-purchased"></button>
       </div>
 
       <div class="toolbar-right">
@@ -1280,7 +1437,7 @@
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           <input type="text" id="search-input" class="search-input" oninput="renderTable()" />
         </div>
-        <button class="btn btn-rose-soft" onclick="requestResetAll()" id="ui-btn-reset"></button>
+        <button type="button" class="btn btn-rose-soft" onclick="requestResetAll()" id="ui-btn-reset"></button>
       </div>
     </section>
 
@@ -1364,7 +1521,7 @@
     <div class="modal-box preview-box">
       <div class="modal-header">
         <div class="modal-title" id="preview-title"></div>
-        <button class="btn btn-white" style="padding: 5px 10px;" onclick="closePreviewModal()" id="ui-modal-close-x"></button>
+        <button type="button" class="btn btn-white" style="padding: 5px 10px;" onclick="closePreviewModal()" id="ui-modal-close-x"></button>
       </div>
       <div class="modal-body">
         <div class="preview-stage" id="preview-stage"></div>
@@ -1432,7 +1589,7 @@
         headerSubtitle: 'Record actual purchase prices, attach receipts/proofs, and export offline backups or reports.',
         btnCsv: 'Export Excel (CSV)',
         btnMd: 'Export Markdown',
-        btnBackup: 'Backup (.json)',
+        btnBackup: 'Export data.json',
         btnRestore: 'Restore Backup',
         btnPrint: 'Print / Save PDF',
         kpiProgressLabel: 'Procurement Progress',
@@ -1482,36 +1639,60 @@
         channelOffline: 'MR.DIY / Hardware',
         uploadBtn: 'Upload Receipt / Proof',
         emptyState: 'No matching items found under the current filter.',
+        modalCloseX: 'Close',
+        modalCloseBtn: 'Close',
+        confirmCancel: 'Cancel',
+        confirmOk: 'Confirm',
+        previewDownload: 'Download File',
+        previewDelete: 'Delete Receipt',
+        previewPdfHint: 'If PDF preview does not show on mobile, tap "Download File" below to view it.',
+        previewMeta: (itemName, size, dateStr) => `Item: ${itemName} · Size: ${size}${dateStr ? ` · Uploaded: ${dateStr}` : ''}`,
         delItemTitle: 'Delete Item?',
         delItemMsg: (name) => `Remove "${name}" and all attached receipts from your tracker?`,
         resetTitle: 'Reset All Data?',
-        resetMsg: 'This will restore the default 13 BOM items, clear all prices and checkboxes, and delete all uploaded receipts.',
-        confirmCancel: 'Cancel',
-        confirmOk: 'Confirm',
-        modalCloseX: 'Close',
-        modalCloseBtn: 'Close',
-        modalDeleteFile: 'Delete File',
-        modalDownloadFile: 'Download File',
-        appendixTitle: 'Appendix: Uploaded Receipts & Purchase Proofs',
-        appendixPdfHeader: 'Attached PDF Documents:',
+        resetMsg: 'Clear all checkmarks, prices, custom items, and uploaded receipts on this device? This cannot be undone unless you have a backup data.json.',
         toastLang: 'Switched to English',
-        toastAdded: (name) => `Added "${name}"`,
-        toastDeleted: 'Item deleted',
-        toastReset: 'Tracker reset to default 13 items',
+        toastAdded: (name) => `Added "${name}" to the tracker`,
+        toastItemDeleted: (name) => `Deleted "${name}"`,
+        toastReset: 'Tracker reset to default 13 BOM items',
         toastUploaded: (n) => `Uploaded ${n} receipt file(s)`,
-        toastUploadedTemp: (n) => `Attached ${n} file(s) (Export .json backup to save permanently)`,
+        toastUploadedCompressed: (n) => `Compressed & uploaded ${n} receipt file(s)`,
+        toastUploadedTemp: (n) => `Loaded ${n} file(s) for this session only (browser blocked offline storage)`,
         toastFileRemoved: 'Receipt removed',
-        toastCsv: 'CSV spreadsheet exported',
-        toastMd: 'Markdown summary exported',
-        toastBackup: 'Full JSON backup exported',
+        toastCsv: 'Exported Excel CSV report',
+        toastMd: 'Exported Markdown report',
+        toastBackup: 'Exported data.json — upload it to your GitHub repo root to share with the team!',
+        toastExportErr: 'Failed to export data.json',
+        toastExportSizeWarn: (mb) => `data.json is ${mb} MB (near/over GitHub's 25 MB web limit). Remove large PDFs if upload fails.`,
         toastRestored: (itemsN, filesN) => `Restored ${itemsN} items and ${filesN} receipt(s)`,
         toastRestoreErr: 'Invalid backup JSON file',
+        syncChecking: 'Checking GitHub data.json...',
+        syncSynced: (ts) => ts ? `Synced with GitHub data.json · Updated ${ts}` : 'Synced with GitHub data.json',
+        syncLocalNoFile: 'Local mode · No data.json in repo yet (Export data.json & upload to GitHub root to share)',
+        syncLocalOffline: 'Offline local mode · Auto-sync runs when opened via GitHub Pages URL',
+        syncLocalDirty: 'Local edits not uploaded yet · Click "Export data.json" and commit to GitHub to sync team',
+        syncConflict: (ts) => ts ? `Newer local edits detected · GitHub data.json is from ${ts}` : 'Newer local edits detected vs. GitHub data.json',
+        syncSizeBadge: (mb) => `Est. data.json: ${mb} / 25 MB`,
+        syncPrivacyNote: 'Privacy tip: Public GitHub repos are visible to anyone. Blur phone numbers, addresses, names, or card info on receipts before uploading.',
+        btnSyncRefresh: 'Check Updates',
+        btnSyncLoadRemote: 'Load GitHub Version',
+        syncOverwriteTitle: 'Overwrite Local Data?',
+        syncOverwriteMsg: (ts) => `Replace your current local prices, checkmarks, and receipts with GitHub data.json (${ts || 'latest'})?`,
+        toastSynced: (itemsN, filesN) => `Synced ${itemsN} item(s) and ${filesN} receipt(s) from GitHub`,
+        toastSyncUpToDate: 'Already up to date with GitHub data.json',
+        toastSyncNotFound: 'No data.json found in the repository root yet',
+        toastSyncOffline: 'Auto-sync works when opened via GitHub Pages (https://)',
         csvHeaders: ['Status', 'Item Name', 'Key Specifications', 'Quantity', 'Channel', 'Final Price (RM)', 'Receipts Attached', 'Purpose'],
         csvPurchased: 'Purchased',
         csvPending: 'Pending',
         csvTotalRow: 'TOTAL ACTUAL SPEND',
         mdTitle: '# SMJJ 1013 Automatic Single-Sheet Tissue Dispenser — Procurement & Expense Report',
-        mdSummary: (done, total, spend, files) => `> **Progress:** ${done} / ${total} purchased | **Total Actual Spend:** RM ${spend} | **Receipts Attached:** ${files} file(s)`
+        mdSummary: (done, total, spend, files) => `> **Progress:** ${done} / ${total} purchased | **Total Actual Spend:** RM ${spend} | **Receipts Attached:** ${files} file(s)`,
+        mdTableHeader: '| Status | # | Item | Qty | Channel | Final Price (RM) | Receipts | Key Specifications & Purpose |',
+        mdDone: 'Done',
+        mdTodo: 'Pending',
+        appendixTitle: 'Appendix: Attached Receipts & Purchase Proofs',
+        appendixPdfHeader: 'Attached PDF Documents (print separately if needed):'
       },
       zh: {
         pageTitle: 'SMJJ 1013 自动单张纸巾分配器 — 采购与报销清单',
@@ -1520,7 +1701,7 @@
         headerSubtitle: '记录实际购买价格、上传收据/购买凭证，支持离线保存与多格式导出。',
         btnCsv: '导出 Excel (CSV)',
         btnMd: '导出 Markdown',
-        btnBackup: '备份 (.json)',
+        btnBackup: '导出 data.json',
         btnRestore: '恢复备份',
         btnPrint: '打印 / 存 PDF',
         kpiProgressLabel: '采购进度',
@@ -1570,36 +1751,60 @@
         channelOffline: '线下五金 / MR.DIY',
         uploadBtn: '上传收据 / 凭证',
         emptyState: '当前筛选条件下没有匹配的物品。',
+        modalCloseX: '关闭',
+        modalCloseBtn: '关闭',
+        confirmCancel: '取消',
+        confirmOk: '确认',
+        previewDownload: '下载文件',
+        previewDelete: '删除收据',
+        previewPdfHint: '如手机端无法直接内嵌预览 PDF，请点击下方「下载文件」查看。',
+        previewMeta: (itemName, size, dateStr) => `关联物料：${itemName} · 大小：${size}${dateStr ? ` · 上传于：${dateStr}` : ''}`,
         delItemTitle: '确认删除物品？',
         delItemMsg: (name) => `确定要从清单中删除「${name}」及其关联的所有收据凭证吗？`,
         resetTitle: '确认重置全部数据？',
-        resetMsg: '此操作将恢复默认的 13 项物料，清空所有已填价格、勾选状态并删除全部已上传凭证。',
-        confirmCancel: '取消',
-        confirmOk: '确认',
-        modalCloseX: '关闭',
-        modalCloseBtn: '关闭',
-        modalDeleteFile: '删除凭证',
-        modalDownloadFile: '下载文件',
-        appendixTitle: '附件：已上传收据与购买凭证汇总',
-        appendixPdfHeader: '已附加 PDF 文档列表：',
+        resetMsg: '这将清空当前设备上的所有勾选状态、价格、自定义物品和已上传收据。如无备份 data.json 将无法恢复。',
         toastLang: '已切换为中文',
-        toastAdded: (name) => `已添加「${name}」`,
-        toastDeleted: '已删除该物品',
-        toastReset: '已重置为默认 13 项物料清单',
+        toastAdded: (name) => `已添加「${name}」到清单`,
+        toastItemDeleted: (name) => `已删除「${name}」`,
+        toastReset: '已重置并恢复默认 13 项物料清单',
         toastUploaded: (n) => `已上传 ${n} 份收据凭证`,
-        toastUploadedTemp: (n) => `已附加 ${n} 份凭证（建议点「备份 .json」保存以防手机清理缓存）`,
-        toastFileRemoved: '已移除凭证文件',
-        toastCsv: '已导出 Excel (CSV) 表格',
-        toastMd: '已导出 Markdown 汇总文档',
-        toastBackup: '已导出全量 JSON 备份文件',
+        toastUploadedCompressed: (n) => `已自动压缩并上传 ${n} 份收据凭证`,
+        toastUploadedTemp: (n) => `已临时加载 ${n} 份凭证（当前浏览器禁止离线存储，刷新后将丢失）`,
+        toastFileRemoved: '已删除该收据凭证',
+        toastCsv: '已导出 Excel CSV 报表',
+        toastMd: '已导出 Markdown 报表',
+        toastBackup: '已导出 data.json — 上传覆盖至 GitHub 仓库根目录即可同步给全组！',
+        toastExportErr: '导出 data.json 失败',
+        toastExportSizeWarn: (mb) => `data.json 约 ${mb} MB（接近或超过 GitHub 25 MB 网页上传上限），如上传失败请移除过大的 PDF`,
         toastRestored: (itemsN, filesN) => `已恢复 ${itemsN} 项物料及 ${filesN} 份收据`,
         toastRestoreErr: '备份文件格式无效，无法恢复',
+        syncChecking: '正在检查 GitHub data.json...',
+        syncSynced: (ts) => ts ? `已同步 GitHub data.json · 更新于 ${ts}` : '已同步 GitHub data.json',
+        syncLocalNoFile: '本地模式 · 仓库暂无 data.json（点「导出 data.json」上传至仓库根目录即可共享）',
+        syncLocalOffline: '离线本地模式 · 通过 GitHub Pages 网址打开时自动拉取 data.json',
+        syncLocalDirty: '有未上传的本地修改 · 点「导出 data.json」并覆盖上传至 GitHub 同步全组',
+        syncConflict: (ts) => ts ? `检测到未上传的本地修改 · GitHub data.json 更新于 ${ts}` : '检测到本地修改与 GitHub data.json 不同步',
+        syncSizeBadge: (mb) => `预估 data.json: ${mb} / 25 MB`,
+        syncPrivacyNote: '隐私提示：Public 公开仓库人人可见。上传前请遮挡收据上的手机号、住址、姓名与银行卡号。',
+        btnSyncRefresh: '检查更新',
+        btnSyncLoadRemote: '覆盖为 GitHub 版',
+        syncOverwriteTitle: '确认覆盖本地数据？',
+        syncOverwriteMsg: (ts) => `确定用 GitHub 上的 data.json（${ts || '最新版本'}）覆盖当前设备上的勾选、价格和收据吗？`,
+        toastSynced: (itemsN, filesN) => `已从 GitHub 同步 ${itemsN} 项物料及 ${filesN} 份收据`,
+        toastSyncUpToDate: '当前已是 GitHub data.json 最新数据',
+        toastSyncNotFound: '仓库根目录暂未检测到 data.json 文件',
+        toastSyncOffline: '请通过 GitHub Pages（https://）网址打开以启用自动同步',
         csvHeaders: ['状态', '物品名称', '核心规格参数', '数量', '购买渠道', '最终价格 (RM)', '已传凭证数', '安装位置与用途'],
         csvPurchased: '已购买',
         csvPending: '待购买',
         csvTotalRow: '实际总花销合计',
         mdTitle: '# SMJJ 1013 自动单张纸巾分配器 — 采购与报销清单',
-        mdSummary: (done, total, spend, files) => `> **采购进度：** ${done} / ${total} 项已完成 | **实际总花销：** RM ${spend} | **已上传凭证：** ${files} 份`
+        mdSummary: (done, total, spend, files) => `> **采购进度：** ${done} / ${total} 项已完成 | **实际总花销：** RM ${spend} | **已上传凭证：** ${files} 份`,
+        mdTableHeader: '| 状态 | # | 物品名称 | 数量 | 购买渠道 | 最终价格 (RM) | 凭证数 | 核心规格与用途 |',
+        mdDone: '已购',
+        mdTodo: '待购',
+        appendixTitle: '附录：收据与购买凭证汇总',
+        appendixPdfHeader: '附加 PDF 凭证文件（如需报销请另行打印）：'
       }
     };
 
@@ -1608,6 +1813,8 @@
        ========================================================================= */
     const STORAGE_ITEMS_KEY = 'smjj1013_bom_items_v1';
     const STORAGE_LANG_KEY = 'smjj1013_bom_lang_v1';
+    const STORAGE_LOCAL_UPDATED_KEY = 'smjj1013_bom_local_updated_v1';
+    const STORAGE_LAST_SYNCED_KEY = 'smjj1013_bom_last_synced_v1';
     const DB_NAME = 'smjj1013_receipts_db';
     const DB_STORE = 'receipts';
 
@@ -1818,17 +2025,24 @@
     let currentFilter = 'all';
     let dbInstance = null;
     let confirmCallback = null;
+    let toastTimer = null;
+    let syncState = {
+      mode: 'checking', // 'checking' | 'synced' | 'local-no-file' | 'local-offline' | 'local-dirty' | 'conflict'
+      remoteTs: 0,
+      remoteIso: '',
+      pendingData: null
+    };
 
     /* =========================================================================
-       4. INDEXEDDB FOR RECEIPTS (OFFLINE PERSISTENCE WITH MOBILE FALLBACK)
+       4. INDEXEDDB RECEIPT STORAGE (Gracefully falls back if blocked)
        ========================================================================= */
     function openReceiptDB() {
       return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
         try {
-          if (!window.indexedDB) {
-            resolve(null);
-            return;
-          }
           const req = window.indexedDB.open(DB_NAME, 1);
           req.onupgradeneeded = (e) => {
             const db = e.target.result;
@@ -1841,6 +2055,7 @@
             resolve(dbInstance);
           };
           req.onerror = () => resolve(null);
+          req.onblocked = () => resolve(null);
         } catch (err) {
           resolve(null);
         }
@@ -1924,8 +2139,36 @@
     }
 
     /* =========================================================================
-       5. STATE PERSISTENCE (WITH NON-DESTRUCTIVE AUTO-MERGE)
+       5. STATE PERSISTENCE (WITH NON-DESTRUCTIVE AUTO-MERGE & SYNC TIMESTAMPS)
        ========================================================================= */
+    function markLocalDirty() {
+      safeSetStorage(STORAGE_LOCAL_UPDATED_KEY, String(Date.now()));
+      if (syncState.mode === 'synced') {
+        syncState.mode = 'local-dirty';
+        updateSyncBar();
+      }
+    }
+
+    function hasLocalUserData() {
+      const anyItemChanged = items.some((i) => i.purchased || (i.finalPrice !== '' && i.finalPrice !== null) || i.custom);
+      const anyReceipts = Object.keys(receiptsMap).some((k) => (receiptsMap[k] || []).length > 0);
+      return anyItemChanged || anyReceipts;
+    }
+
+    function formatSyncTime(tsOrIso) {
+      if (!tsOrIso) return '';
+      const d = new Date(tsOrIso);
+      if (isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+
     function loadItems() {
       try {
         const raw = safeGetStorage(STORAGE_ITEMS_KEY);
@@ -1936,7 +2179,7 @@
             const missingDefaults = DEFAULT_ITEMS.filter((defItem) => !existingIds.has(defItem.id));
             if (missingDefaults.length > 0) {
               items = [...parsed, ...JSON.parse(JSON.stringify(missingDefaults))];
-              saveItems();
+              saveItems(false);
             } else {
               items = parsed;
             }
@@ -1949,9 +2192,10 @@
       items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
     }
 
-    function saveItems() {
+    function saveItems(markDirty = true) {
       try {
         safeSetStorage(STORAGE_ITEMS_KEY, JSON.stringify(items));
+        if (markDirty) markLocalDirty();
       } catch (e) {
         console.error('Failed to save items:', e);
       }
@@ -2039,6 +2283,13 @@
       document.getElementById('ui-modal-close-btn').textContent = t('modalCloseBtn');
       document.getElementById('ui-confirm-cancel').textContent = t('confirmCancel');
       document.getElementById('confirm-ok-btn').textContent = t('confirmOk');
+      document.getElementById('preview-download-btn').textContent = t('previewDownload');
+      document.getElementById('preview-delete-btn').textContent = t('previewDelete');
+
+      document.getElementById('sync-privacy-note').textContent = t('syncPrivacyNote');
+      document.getElementById('ui-btn-sync-refresh').textContent = t('btnSyncRefresh');
+      document.getElementById('ui-btn-sync-load').textContent = t('btnSyncLoadRemote');
+      updateSyncBar();
     }
 
     /* =========================================================================
@@ -2097,6 +2348,7 @@
 
       document.getElementById('table-total-spend').textContent = `RM ${totalSpend.toFixed(2)}`;
       document.getElementById('table-total-meta').textContent = t('footerMeta', pricedCount, totalItems, totalReceiptFiles);
+      updateSyncSizeBadge();
     }
 
     function renderTable() {
@@ -2146,7 +2398,7 @@
           const files = receiptsMap[item.id] || [];
           const chipsHTML = files
             .map((file) => {
-              const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+              const isPdf = file.type === 'application/pdf' || (file.name || '').toLowerCase().endsWith('.pdf');
               const thumbHTML = isPdf
                 ? `<span class="chip-pdf-icon">PDF</span>`
                 : `<img src="${file.dataUrl}" alt="${escapeHTML(file.name)}" class="chip-thumb" />`;
@@ -2165,7 +2417,8 @@
           return `
             <tr class="${item.purchased ? 'is-purchased' : ''}">
               <td class="col-check">
-                <input type="checkbox" class="item-checkbox" ${item.purchased ? 'checked' : ''} onchange="togglePurchased(${item.id})" />
+                <input type="checkbox" class="item-checkbox" id="chk-${item.id}" ${item.purchased ? 'checked' : ''} onchange="togglePurchased(${item.id})" />
+                <label class="mobile-done-label" for="chk-${item.id}">${escapeHTML(t('thDone'))}</label>
               </td>
               <td>
                 <div class="item-header-line">
@@ -2299,8 +2552,41 @@
       showToast(t('toastAdded', name));
     }
 
+    function requestDeleteItem(itemId) {
+      const target = items.find((i) => i.id === itemId);
+      if (!target) return;
+      const name = getItemField(target, 'name');
+      openConfirmModal(t('delItemTitle'), t('delItemMsg', name), async () => {
+        const attached = receiptsMap[itemId] || [];
+        for (const rec of attached) {
+          await deleteReceiptFromDB(rec.id);
+        }
+        delete receiptsMap[itemId];
+        items = items.filter((i) => i.id !== itemId);
+        saveItems();
+        renderAll();
+        showToast(t('toastItemDeleted', name));
+      });
+    }
+
+    function requestResetAll() {
+      openConfirmModal(t('resetTitle'), t('resetMsg'), async () => {
+        await clearAllReceiptsFromDB();
+        receiptsMap = {};
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        safeSetStorage(STORAGE_LAST_SYNCED_KEY, '0');
+        safeSetStorage(STORAGE_LOCAL_UPDATED_KEY, '0');
+        saveItems(false);
+        syncState.mode = window.location.protocol === 'file:' ? 'local-offline' : 'local-no-file';
+        syncState.pendingData = null;
+        renderAll();
+        updateSyncBar();
+        showToast(t('toastReset'));
+      });
+    }
+
     /* =========================================================================
-       9. RECEIPT UPLOAD, PREVIEW & DELETION
+       9. RECEIPT UPLOAD (AUTO-COMPRESSION), PREVIEW & DELETION
        ========================================================================= */
     function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
@@ -2311,23 +2597,124 @@
       });
     }
 
+    function approxBase64Bytes(dataUrl) {
+      if (!dataUrl) return 0;
+      const commaIdx = dataUrl.indexOf(',');
+      const b64Len = commaIdx >= 0 ? dataUrl.length - commaIdx - 1 : dataUrl.length;
+      return Math.round((b64Len * 3) / 4);
+    }
+
+    function compressImageDataUrl(dataUrl, originalType, originalName, maxDim = 1400, quality = 0.8) {
+      return new Promise((resolve) => {
+        const isCompressible =
+          /^image\/(jpeg|jpg|png|webp)$/i.test(originalType || '') ||
+          /\.(jpe?g|png|webp)$/i.test(originalName || '');
+        if (!isCompressible) {
+          resolve({
+            dataUrl,
+            type: originalType || 'application/octet-stream',
+            name: originalName,
+            size: approxBase64Bytes(dataUrl),
+            compressed: false
+          });
+          return;
+        }
+
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) {
+              resolve({
+                dataUrl,
+                type: originalType || 'image/jpeg',
+                name: originalName,
+                size: approxBase64Bytes(dataUrl),
+                compressed: false
+              });
+              return;
+            }
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const newDataUrl = canvas.toDataURL('image/jpeg', quality);
+
+            if (newDataUrl && newDataUrl.length < dataUrl.length) {
+              const newName = (originalName || 'receipt.jpg').replace(/\.(png|webp|jpeg)$/i, '.jpg');
+              resolve({
+                dataUrl: newDataUrl,
+                type: 'image/jpeg',
+                name: newName,
+                size: approxBase64Bytes(newDataUrl),
+                compressed: true
+              });
+            } else {
+              resolve({
+                dataUrl,
+                type: originalType || 'image/jpeg',
+                name: originalName,
+                size: approxBase64Bytes(dataUrl),
+                compressed: false
+              });
+            }
+          } catch (err) {
+            resolve({
+              dataUrl,
+              type: originalType || 'image/jpeg',
+              name: originalName,
+              size: approxBase64Bytes(dataUrl),
+              compressed: false
+            });
+          }
+        };
+        img.onerror = () => {
+          resolve({
+            dataUrl,
+            type: originalType || 'image/jpeg',
+            name: originalName,
+            size: approxBase64Bytes(dataUrl),
+            compressed: false
+          });
+        };
+        img.src = dataUrl;
+      });
+    }
+
     async function handleReceiptUpload(itemId, event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
 
       let uploadedCount = 0;
+      let compressedAny = false;
       let savedToDB = true;
       for (const file of files) {
         try {
-          const dataUrl = await readFileAsDataURL(file);
+          const rawDataUrl = await readFileAsDataURL(file);
+          const processed = await compressImageDataUrl(rawDataUrl, file.type, file.name);
+          if (processed.compressed) compressedAny = true;
+
           const record = {
             id: `rcpt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
             itemId,
-            name: file.name,
-            type: file.type || 'application/octet-stream',
-            size: file.size || 0,
+            name: processed.name,
+            type: processed.type,
+            size: processed.size || file.size || 0,
             uploadedAt: new Date().toISOString(),
-            dataUrl
+            dataUrl: processed.dataUrl
           };
           const ok = await saveReceiptToDB(record);
           if (!ok) savedToDB = false;
@@ -2341,8 +2728,15 @@
 
       event.target.value = '';
       if (uploadedCount > 0) {
+        markLocalDirty();
         renderAll();
-        showToast(savedToDB ? t('toastUploaded', uploadedCount) : t('toastUploadedTemp', uploadedCount));
+        if (!savedToDB) {
+          showToast(t('toastUploadedTemp', uploadedCount));
+        } else if (compressedAny) {
+          showToast(t('toastUploadedCompressed', uploadedCount));
+        } else {
+          showToast(t('toastUploaded', uploadedCount));
+        }
       }
     }
 
@@ -2351,45 +2745,55 @@
       if (receiptsMap[itemId]) {
         receiptsMap[itemId] = receiptsMap[itemId].filter((r) => r.id !== receiptId);
       }
+      markLocalDirty();
       closePreviewModal();
       renderAll();
       showToast(t('toastFileRemoved'));
     }
 
+    /* =========================================================================
+       10. MODALS & TOAST NOTIFICATIONS
+       ========================================================================= */
+    function findReceiptById(receiptId) {
+      for (const itemIdKey of Object.keys(receiptsMap)) {
+        const list = receiptsMap[itemIdKey] || [];
+        const hit = list.find((r) => r.id === receiptId);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
     function openPreviewModal(receiptId) {
-      let targetFile = null;
-      let targetItemId = null;
-      Object.keys(receiptsMap).forEach((itemIdKey) => {
-        const found = (receiptsMap[itemIdKey] || []).find((r) => r.id === receiptId);
-        if (found) {
-          targetFile = found;
-          targetItemId = Number(itemIdKey);
-        }
-      });
+      const rec = findReceiptById(receiptId);
+      if (!rec) return;
 
-      if (!targetFile) return;
+      const item = items.find((i) => i.id === rec.itemId);
+      const itemLabel = item ? `#${item.id} ${getItemField(item, 'name')}` : `#${rec.itemId}`;
+      const isPdf = rec.type === 'application/pdf' || (rec.name || '').toLowerCase().endsWith('.pdf');
 
-      document.getElementById('preview-title').textContent = targetFile.name;
+      document.getElementById('preview-title').textContent = rec.name || 'Receipt';
       const stage = document.getElementById('preview-stage');
-      const isPdf = targetFile.type === 'application/pdf' || targetFile.name.toLowerCase().endsWith('.pdf');
-
       if (isPdf) {
-        stage.innerHTML = `<embed src="${targetFile.dataUrl}" type="application/pdf" />`;
+        stage.innerHTML = `<embed src="${rec.dataUrl}" type="application/pdf" /><div class="preview-pdf-hint">${escapeHTML(t('previewPdfHint'))}</div>`;
       } else {
-        stage.innerHTML = `<img src="${targetFile.dataUrl}" alt="${escapeHTML(targetFile.name)}" />`;
+        stage.innerHTML = `<img src="${rec.dataUrl}" alt="${escapeHTML(rec.name)}" />`;
       }
 
-      const sizeKB = Math.max(1, Math.round((targetFile.size || 0) / 1024));
-      document.getElementById('preview-meta').textContent = `${targetFile.type} · ${sizeKB} KB`;
+      document.getElementById('preview-meta').textContent = t(
+        'previewMeta',
+        itemLabel,
+        formatFileSize(rec.size || approxBase64Bytes(rec.dataUrl)),
+        formatSyncTime(rec.uploadedAt)
+      );
 
       const dlBtn = document.getElementById('preview-download-btn');
-      dlBtn.href = targetFile.dataUrl;
-      dlBtn.download = targetFile.name;
-      dlBtn.textContent = t('modalDownloadFile');
+      dlBtn.href = rec.dataUrl;
+      dlBtn.download = rec.name || (isPdf ? 'receipt.pdf' : 'receipt.jpg');
+      dlBtn.textContent = t('previewDownload');
 
       const delBtn = document.getElementById('preview-delete-btn');
-      delBtn.textContent = t('modalDeleteFile');
-      delBtn.onclick = () => removeReceipt(targetItemId, targetFile.id);
+      delBtn.textContent = t('previewDelete');
+      delBtn.onclick = () => removeReceipt(rec.itemId, rec.id);
 
       document.getElementById('preview-modal').classList.add('open');
     }
@@ -2400,16 +2804,15 @@
     }
 
     function closePreviewOnBackdrop(event) {
-      if (event.target.id === 'preview-modal') closePreviewModal();
+      if (event.target && event.target.id === 'preview-modal') {
+        closePreviewModal();
+      }
     }
 
-    /* =========================================================================
-       10. CONFIRMATION MODAL & TOAST
-       ========================================================================= */
     function openConfirmModal(title, message, onConfirm) {
+      confirmCallback = onConfirm;
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
-      confirmCallback = onConfirm;
       document.getElementById('confirm-modal').classList.add('open');
     }
 
@@ -2419,56 +2822,31 @@
     }
 
     function closeConfirmOnBackdrop(event) {
-      if (event.target.id === 'confirm-modal') closeConfirmModal();
+      if (event.target && event.target.id === 'confirm-modal') {
+        closeConfirmModal();
+      }
     }
 
-    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      const cb = confirmCallback;
-      closeConfirmModal();
-      if (typeof cb === 'function') cb();
-    });
-
-    function requestDeleteItem(itemId) {
-      const target = items.find((i) => i.id === itemId);
-      if (!target) return;
-      const itemName = getItemField(target, 'name');
-      openConfirmModal(t('delItemTitle'), t('delItemMsg', itemName), async () => {
-        const attached = receiptsMap[itemId] || [];
-        for (const file of attached) {
-          await deleteReceiptFromDB(file.id);
-        }
-        delete receiptsMap[itemId];
-        items = items.filter((i) => i.id !== itemId);
-        saveItems();
-        renderAll();
-        showToast(t('toastDeleted'));
-      });
-    }
-
-    function requestResetAll() {
-      openConfirmModal(t('resetTitle'), t('resetMsg'), async () => {
-        await clearAllReceiptsFromDB();
-        receiptsMap = {};
-        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-        saveItems();
-        renderAll();
-        showToast(t('toastReset'));
-      });
-    }
-
-    let toastTimer = null;
     function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2800);
+        el.classList.remove('show');
+      }, 3200);
     }
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePreviewModal();
+        closeConfirmModal();
+      }
+    });
+
     /* =========================================================================
-       11. EXPORTS (CSV, MARKDOWN, JSON BACKUP/RESTORE, PRINT PDF)
+       11. EXPORTS & BACKUP / RESTORE
        ========================================================================= */
     function triggerDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
@@ -2478,49 +2856,44 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
     function exportCSV() {
       const headers = t('csvHeaders');
       let totalSpend = 0;
-
       const rows = items.map((item) => {
         const num = parseFloat(item.finalPrice);
-        const priceStr = !isNaN(num) && num > 0 ? num.toFixed(2) : '';
-        if (!isNaN(num) && num > 0) totalSpend += num;
+        const hasVal = !isNaN(num) && num > 0;
+        if (hasVal) totalSpend += num;
         const filesCount = (receiptsMap[item.id] || []).length;
-
         return [
           item.purchased ? t('csvPurchased') : t('csvPending'),
-          `#${item.id} ${getItemField(item, 'name')}`,
+          getItemField(item, 'name'),
           getItemField(item, 'spec'),
           getItemField(item, 'qty'),
           item.channel === 'online' ? t('channelOnline') : t('channelOffline'),
-          priceStr,
-          String(filesCount),
+          hasVal ? num.toFixed(2) : '',
+          filesCount,
           getItemField(item, 'purpose')
         ];
       });
 
       rows.push(['', t('csvTotalRow'), '', '', '', totalSpend.toFixed(2), '', '']);
 
-      const csvBody =
-        '\uFEFF' +
-        [headers, ...rows]
-          .map((row) => row.map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
-          .join('\n');
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
 
-      const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
-      triggerDownload(blob, `SMJJ1013_Procurement_${currentLang.toUpperCase()}.csv`);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(blob, 'SMJJ1013_Procurement_Expense_Tracker.csv');
       showToast(t('toastCsv'));
     }
 
     function exportMarkdown() {
-      const purchasedCount = items.filter((i) => i.purchased).length;
+      const doneCount = items.filter((i) => i.purchased).length;
       let totalSpend = 0;
       let totalFiles = 0;
-
       items.forEach((item) => {
         const num = parseFloat(item.finalPrice);
         if (!isNaN(num) && num > 0) totalSpend += num;
@@ -2530,40 +2903,82 @@
       const lines = [
         t('mdTitle'),
         '',
-        t('mdSummary', purchasedCount, items.length, totalSpend.toFixed(2), totalFiles),
-        ''
+        t('mdSummary', doneCount, items.length, totalSpend.toFixed(2), totalFiles),
+        '',
+        t('mdTableHeader'),
+        '| :---: | :---: | :--- | :--- | :--- | :---: | :---: | :--- |'
       ];
 
       items.forEach((item) => {
-        const box = item.purchased ? '[x]' : '[ ]';
         const num = parseFloat(item.finalPrice);
-        const priceTag = !isNaN(num) && num > 0 ? `RM ${num.toFixed(2)}` : 'RM —';
-        const files = receiptsMap[item.id] || [];
-        const fileNote = files.length > 0 ? ` | Receipts: ${files.map((f) => f.name).join(', ')}` : '';
+        const priceStr = !isNaN(num) && num > 0 ? num.toFixed(2) : '—';
+        const filesCount = (receiptsMap[item.id] || []).length;
         const ch = item.channel === 'online' ? t('channelOnline') : t('channelOffline');
-
-        lines.push(`- ${box} **#${item.id} ${getItemField(item, 'name')}** (${getItemField(item, 'qty')} · ${ch} · **${priceTag}**${fileNote})`);
-        lines.push(`  - ${t('specsPrefix')} ${getItemField(item, 'spec')}`);
-        lines.push(`  - ${t('purposePrefix')} ${getItemField(item, 'purpose')}`);
+        const detail = `${getItemField(item, 'spec')} / ${getItemField(item, 'purpose')}`.replace(/\|/g, '/');
+        const nm = getItemField(item, 'name').replace(/\|/g, '/');
+        const q = getItemField(item, 'qty').replace(/\|/g, '/');
+        lines.push(`| ${item.purchased ? t('mdDone') : t('mdTodo')} | ${item.id} | ${nm} | ${q} | ${ch} | ${priceStr} | ${filesCount} | ${detail} |`);
       });
 
       const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8;' });
-      triggerDownload(blob, `SMJJ1013_Procurement_${currentLang.toUpperCase()}.md`);
+      triggerDownload(blob, 'SMJJ1013_Procurement_Expense_Report.md');
       showToast(t('toastMd'));
     }
 
-    function exportBackupJSON() {
-      const payload = {
-        app: 'SMJJ1013_BOM_Tracker',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        lang: currentLang,
-        items,
-        receiptsMap
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      triggerDownload(blob, `SMJJ1013_Backup_${new Date().toISOString().slice(0, 10)}.json`);
-      showToast(t('toastBackup'));
+    async function exportBackupJSON() {
+      try {
+        const exportReceiptsMap = {};
+        for (const itemIdKey of Object.keys(receiptsMap)) {
+          const arr = receiptsMap[itemIdKey] || [];
+          const outArr = [];
+          for (const rec of arr) {
+            if (!rec || !rec.dataUrl) continue;
+            if (approxBase64Bytes(rec.dataUrl) > 350 * 1024) {
+              const processed = await compressImageDataUrl(rec.dataUrl, rec.type, rec.name);
+              outArr.push({
+                ...rec,
+                name: processed.name,
+                type: processed.type,
+                size: processed.size,
+                dataUrl: processed.dataUrl
+              });
+            } else {
+              outArr.push(rec);
+            }
+          }
+          if (outArr.length > 0) exportReceiptsMap[itemIdKey] = outArr;
+        }
+
+        const exportedAt = new Date().toISOString();
+        const payload = {
+          app: 'SMJJ1013_BOM_Tracker',
+          version: 1,
+          exportedAt,
+          lang: currentLang,
+          items,
+          receiptsMap: exportReceiptsMap
+        };
+
+        const jsonStr = JSON.stringify(payload);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const sizeMB = blob.size / (1024 * 1024);
+
+        safeSetStorage(STORAGE_LOCAL_UPDATED_KEY, String(Date.parse(exportedAt)));
+        if (syncState.mode === 'synced') {
+          syncState.mode = 'local-dirty';
+          updateSyncBar();
+        }
+
+        triggerDownload(blob, 'data.json');
+        if (sizeMB >= 20) {
+          showToast(t('toastExportSizeWarn', sizeMB.toFixed(1)));
+        } else {
+          showToast(t('toastBackup'));
+        }
+      } catch (err) {
+        console.error('Export data.json failed:', err);
+        showToast(t('toastExportErr'));
+      }
     }
 
     async function handleRestoreJSON(event) {
@@ -2606,6 +3021,183 @@
       }
     }
 
+    /* =========================================================================
+       11B. GITHUB PAGES SEMI-AUTO SYNC (FETCH ./data.json)
+       ========================================================================= */
+    function updateSyncSizeBadge() {
+      const badge = document.getElementById('sync-size-badge');
+      if (!badge) return;
+      let totalBytes = JSON.stringify(items || []).length;
+      let fileCount = 0;
+      Object.keys(receiptsMap).forEach((k) => {
+        (receiptsMap[k] || []).forEach((rec) => {
+          if (rec && rec.dataUrl) {
+            totalBytes += rec.dataUrl.length + 220;
+            fileCount += 1;
+          }
+        });
+      });
+
+      if (fileCount === 0) {
+        badge.style.display = 'none';
+        return;
+      }
+
+      const mb = totalBytes / (1024 * 1024);
+      badge.style.display = 'inline-flex';
+      badge.textContent = t('syncSizeBadge', mb.toFixed(2));
+      badge.className = 'sync-size-badge';
+      if (mb >= 24) {
+        badge.classList.add('danger');
+      } else if (mb >= 18) {
+        badge.classList.add('warn');
+      }
+    }
+
+    function updateSyncBar() {
+      const bar = document.getElementById('sync-bar');
+      const statusEl = document.getElementById('sync-status-text');
+      const loadBtn = document.getElementById('ui-btn-sync-load');
+      if (!bar || !statusEl || !loadBtn) return;
+
+      bar.className = `sync-bar status-${syncState.mode} no-print`;
+      const tsStr = formatSyncTime(syncState.remoteIso || syncState.remoteTs);
+
+      if (syncState.mode === 'checking') {
+        statusEl.textContent = t('syncChecking');
+      } else if (syncState.mode === 'synced') {
+        statusEl.textContent = t('syncSynced', tsStr);
+      } else if (syncState.mode === 'local-no-file') {
+        statusEl.textContent = t('syncLocalNoFile');
+      } else if (syncState.mode === 'local-offline') {
+        statusEl.textContent = t('syncLocalOffline');
+      } else if (syncState.mode === 'local-dirty') {
+        statusEl.textContent = t('syncLocalDirty');
+      } else if (syncState.mode === 'conflict') {
+        statusEl.textContent = t('syncConflict', tsStr);
+      }
+
+      loadBtn.style.display = syncState.mode === 'conflict' && syncState.pendingData ? 'inline-flex' : 'none';
+      updateSyncSizeBadge();
+    }
+
+    async function applyRemotePayload(data, remoteTs, remoteIso) {
+      await clearAllReceiptsFromDB();
+      receiptsMap = {};
+
+      let syncedFiles = 0;
+      const incomingReceipts = data.receiptsMap || {};
+      for (const itemIdKey of Object.keys(incomingReceipts)) {
+        const arr = incomingReceipts[itemIdKey] || [];
+        for (const rec of arr) {
+          if (rec && rec.id && rec.dataUrl) {
+            await saveReceiptToDB(rec);
+            if (!receiptsMap[rec.itemId]) receiptsMap[rec.itemId] = [];
+            receiptsMap[rec.itemId].push(rec);
+            syncedFiles += 1;
+          }
+        }
+      }
+
+      const incomingItems = Array.isArray(data.items) ? data.items : [];
+      const existingIds = new Set(incomingItems.map((item) => item.id));
+      const missingDefaults = DEFAULT_ITEMS.filter((defItem) => !existingIds.has(defItem.id));
+      items = missingDefaults.length > 0
+        ? [...incomingItems, ...JSON.parse(JSON.stringify(missingDefaults))]
+        : incomingItems;
+
+      saveItems(false);
+      if (remoteTs > 0) {
+        safeSetStorage(STORAGE_LAST_SYNCED_KEY, String(remoteTs));
+        safeSetStorage(STORAGE_LOCAL_UPDATED_KEY, String(remoteTs));
+      }
+
+      syncState = {
+        mode: 'synced',
+        remoteTs,
+        remoteIso: remoteIso || (remoteTs ? new Date(remoteTs).toISOString() : ''),
+        pendingData: null
+      };
+      renderAll();
+      updateSyncBar();
+      showToast(t('toastSynced', items.length, syncedFiles));
+    }
+
+    function loadPendingGitHubData() {
+      if (!syncState.pendingData) return;
+      const tsStr = formatSyncTime(syncState.remoteIso || syncState.remoteTs);
+      openConfirmModal(t('syncOverwriteTitle'), t('syncOverwriteMsg', tsStr), async () => {
+        await applyRemotePayload(syncState.pendingData, syncState.remoteTs, syncState.remoteIso);
+      });
+    }
+
+    async function syncFromGitHub(isManual = false) {
+      if (window.location.protocol === 'file:') {
+        syncState.mode = 'local-offline';
+        updateSyncBar();
+        if (isManual) showToast(t('toastSyncOffline'));
+        return;
+      }
+
+      syncState.mode = 'checking';
+      updateSyncBar();
+
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          syncState.mode = 'local-no-file';
+          syncState.pendingData = null;
+          updateSyncBar();
+          if (isManual) showToast(t('toastSyncNotFound'));
+          return;
+        }
+
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('text/html')) {
+          syncState.mode = 'local-no-file';
+          syncState.pendingData = null;
+          updateSyncBar();
+          if (isManual) showToast(t('toastSyncNotFound'));
+          return;
+        }
+
+        const data = await res.json();
+        if (!data || !Array.isArray(data.items)) {
+          throw new Error('Invalid data.json structure');
+        }
+
+        const remoteIso = data.exportedAt || res.headers.get('last-modified') || '';
+        const remoteTs = Date.parse(remoteIso) || 0;
+        const localUpdatedAt = Number(safeGetStorage(STORAGE_LOCAL_UPDATED_KEY) || 0);
+        const lastSyncedAt = Number(safeGetStorage(STORAGE_LAST_SYNCED_KEY) || 0);
+
+        if (remoteTs > 0 && (remoteTs === localUpdatedAt || (remoteTs === lastSyncedAt && localUpdatedAt <= lastSyncedAt))) {
+          safeSetStorage(STORAGE_LAST_SYNCED_KEY, String(remoteTs));
+          syncState = { mode: 'synced', remoteTs, remoteIso, pendingData: null };
+          updateSyncBar();
+          if (isManual) showToast(t('toastSyncUpToDate'));
+          return;
+        }
+
+        const localHasEdits =
+          localUpdatedAt > lastSyncedAt ||
+          (lastSyncedAt === 0 && localUpdatedAt === 0 && hasLocalUserData());
+
+        if (!localHasEdits) {
+          await applyRemotePayload(data, remoteTs, remoteIso);
+        } else {
+          syncState = { mode: 'conflict', remoteTs, remoteIso, pendingData: data };
+          updateSyncBar();
+          if (isManual) loadPendingGitHubData();
+        }
+      } catch (err) {
+        syncState.mode = 'local-no-file';
+        syncState.pendingData = null;
+        updateSyncBar();
+        if (isManual) showToast(t('toastSyncNotFound'));
+      }
+    }
+
     function prepareAndPrint() {
       const appendix = document.getElementById('print-receipt-appendix');
       const imageCards = [];
@@ -2618,7 +3210,7 @@
         const priceTag = !isNaN(num) && num > 0 ? ` (RM ${num.toFixed(2)})` : '';
 
         files.forEach((file) => {
-          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+          const isPdf = file.type === 'application/pdf' || (file.name || '').toLowerCase().endsWith('.pdf');
           if (isPdf) {
             pdfNotes.push(`<li><strong>${escapeHTML(itemName)}${escapeHTML(priceTag)}</strong>: ${escapeHTML(file.name)}</li>`);
           } else {
@@ -2652,6 +3244,17 @@
        12. INITIALIZATION
        ========================================================================= */
     async function initApp() {
+      const confirmBtn = document.getElementById('confirm-ok-btn');
+      if (confirmBtn) {
+        confirmBtn.onclick = async () => {
+          const cb = confirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') {
+            await cb();
+          }
+        };
+      }
+
       try {
         await openReceiptDB();
         receiptsMap = await loadAllReceiptsFromDB();
@@ -2661,6 +3264,7 @@
       loadItems();
       applyStaticTranslations();
       renderAll();
+      syncFromGitHub(false);
     }
 
     initApp();
